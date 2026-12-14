@@ -1,9 +1,12 @@
 import { Suspense } from "react";
+import { EventSwitcher } from "@/components/events/event-switcher";
 import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
 import { UserMenu } from "@/components/layout/user-menu";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getActiveEvent, getUserEvents } from "@/lib/active-event";
 import { requireUser } from "@/lib/session";
 
 // Оболонка (сайдбар, шапка) рендериться статично; усе, що читає сесію,
@@ -24,7 +27,10 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 sm:px-6">
           <MobileNav />
-          <Logo href="/dashboard" className="text-xl md:hidden" />
+          <Logo href="/dashboard" className="hidden text-xl sm:block md:hidden" />
+          <Suspense fallback={<Skeleton className="h-9 w-40" />}>
+            <HeaderEventSwitcher />
+          </Suspense>
           <div className="ml-auto flex items-center gap-2">
             <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
               <HeaderUser />
@@ -43,6 +49,12 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   );
 }
 
+async function HeaderEventSwitcher() {
+  const user = await requireUser();
+  const [events, active] = await Promise.all([getUserEvents(user.id), getActiveEvent()]);
+  return <EventSwitcher events={events} activeId={active?.event.id} />;
+}
+
 async function HeaderUser() {
   const user = await requireUser();
   return <UserMenu user={user} />;
@@ -54,12 +66,3 @@ async function RequireAuth({ children }: { children: React.ReactNode }) {
   return children;
 }
 
-function PageSkeleton() {
-  return (
-    <div className="grid gap-4" aria-busy="true" aria-label="Завантаження">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-4 w-72 max-w-full" />
-      <Skeleton className="mt-2 h-48 w-full rounded-xl" />
-    </div>
-  );
-}

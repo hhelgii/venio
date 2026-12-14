@@ -1,10 +1,18 @@
 import "server-only";
 import { cache } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
-/** Поточна сесія (кешується в межах одного запиту). */
-export const getSession = cache(async () => auth());
+/**
+ * Поточна сесія (кешується в межах одного запиту).
+ * connection() явно позначає читання як request-time (Cache Components):
+ * Auth.js усередині використовує crypto/Date, які не можна пререндерити.
+ */
+export const getSession = cache(async () => {
+  await connection();
+  return auth();
+});
 
 /** Повертає користувача або перенаправляє на /login. */
 export async function requireUser() {

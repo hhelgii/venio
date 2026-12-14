@@ -38,6 +38,6 @@ export async function signInWithGoogle(formData: FormData) {
   await signIn("google", { redirectTo: safeCallbackUrl(formData.get("callbackUrl")) });
 }
 
-export async function signOutAction() {
-  await signOut({ redirectTo: "/" });
+export async function signOutAction(formData?: FormData) {
+  await signOut({ redirectTo: safeCallbackUrl(formData?.get("callbackUrl"), "/") });
 }
