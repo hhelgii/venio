@@ -1,0 +1,279 @@
+"use client";
+
+import { useState, type KeyboardEvent } from "react";
+import { Copy, ExternalLink, Link2Off, MoreHorizontal } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ATTENDANCE_LABELS, GENDER_LABELS, type EditableGuestField, type GuestRow } from "@/lib/guests";
+import { getInvitationStatus, INVITATION_STATUS_LABELS, type InvitationStatus } from "@/lib/invitations";
+import { cn } from "@/lib/utils";
+import { invitationUrl, useGuests } from "./guests-context";
+
+/** Мобільні елементи вищі (touch-friendly), у таблиці на desktop — компактні. */
+const control = "h-10 md:h-8";
+
+// ───────────── Текст ─────────────
+
+export function EditableText({
+  guest,
+  field,
+  placeholder = "—",
+  label,
+  className,
+  multiline = false,
+}: {
+  guest: GuestRow;
+  field: Extract<EditableGuestField, "firstName" | "lastName" | "vocativeName" | "comment">;
+  placeholder?: string;
+  label: string;
+  className?: string;
+  multiline?: boolean;
+}) {
+  const { updateField } = useGuests();
+  const value = guest[field] ?? "";
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  function start() {
+    setDraft(value);
+    setEditing(true);
+  }
+
+  function commit() {
+    setEditing(false);
+    const next = draft.trim();
+    if (next === value) return;
+    if (field === "firstName" && !next) return; // ім'я обов'язкове — повертаємо старе
+    updateField(guest.id, field, next);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") event.currentTarget.blur();
+    if (event.key === "Escape") {
+      setDraft(value);
+      setEditing(false);
+    }
+  }
+
+  if (editing) {
+    return (
+      <Input
+        autoFocus
+        aria-label={label}
+        value={draft}
+        maxLength={field === "comment" ? 1000 : 80}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={onKeyDown}
+        className={cn(control, "min-w-0 px-2 text-base md:text-sm", className)}
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={start}
+      aria-label={`${label}: ${value || "не вказано"}. Натисніть, щоб змінити`}
+      className={cn(
+        control,
+        "flex w-full min-w-0 items-center rounded-md px-2 text-left text-sm transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        !value && "text-muted-foreground",
+        className,
+      )}
+    >
+      <span className={cn(multiline ? "line-clamp-2" : "truncate")}>{value || placeholder}</span>
+    </button>
+  );
+}
+
+// ───────────── Списки ─────────────
+
+const attendanceStyles: Record<GuestRow["attendance"], string> = {
+  PENDING: "text-muted-foreground",
+  CONFIRMED: "text-emerald-700 dark:text-emerald-400",
+  DECLINED: "text-rose-700 dark:text-rose-400",
+};
+
+export function AttendanceSelect({ guest, className }: { guest: GuestRow; className?: string }) {
+  const { updateField } = useGuests();
+  return (
+    <Select value={guest.attendance} onValueChange={(v) => updateField(guest.id, "attendance", v)}>
+      <SelectTrigger
+        aria-label="Статус присутності"
+        className={cn(control, "w-full font-medium", attendanceStyles[guest.attendance], className)}
+      >
+        {/* Явний підпис: значення видно одразу з SSR, ще до гідрації Radix */}
+        <SelectValue>{ATTENDANCE_LABELS[guest.attendance]}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {(Object.keys(ATTENDANCE_LABELS) as GuestRow["attendance"][]).map((key) => (
+          <SelectItem key={key} value={key} className={attendanceStyles[key]}>
+            {ATTENDANCE_LABELS[key]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function GenderSelect({ guest, className }: { guest: GuestRow; className?: string }) {
+  const { updateField } = useGuests();
+  return (
+    <Select value={guest.gender} onValueChange={(v) => updateField(guest.id, "gender", v)}>
+      <SelectTrigger aria-label="Звертання (Дорогий/Дорога)" className={cn(control, "w-full", className)}>
+        <SelectValue>{GENDER_LABELS[guest.gender]}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {(Object.keys(GENDER_LABELS) as GuestRow["gender"][]).map((key) => (
+          <SelectItem key={key} value={key}>
+            {GENDER_LABELS[key]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+const triToValue = (v: boolean | null) => (v === null ? "unknown" : v ? "yes" : "no");
+const valueToTri = (v: string) => (v === "unknown" ? null : v === "yes");
+const TRI_LABELS = { unknown: "—", yes: "Так", no: "Ні" } as const;
+
+export function TriStateSelect({
+  guest,
+  field,
+  label,
+  className,
+}: {
+  guest: GuestRow;
+  field: "needsHotel" | "needsTransport";
+  label: string;
+  className?: string;
+}) {
+  const { updateField } = useGuests();
+  const value = guest[field];
+  return (
+    <Select value={triToValue(value)} onValueChange={(v) => updateField(guest.id, field, valueToTri(v))}>
+      <SelectTrigger
+        aria-label={label}
+        className={cn(control, "w-full", value === true && "font-medium text-primary", className)}
+      >
+        <SelectValue>{TRI_LABELS[triToValue(value)]}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="unknown">—</SelectItem>
+        <SelectItem value="yes">Так</SelectItem>
+        <SelectItem value="no">Ні</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+}
+
+// ───────────── Запрошення ─────────────
+
+const statusBadge: Record<InvitationStatus, string> = {
+  NONE: "border-dashed text-muted-foreground",
+  CREATED: "bg-secondary text-secondary-foreground",
+  VIEWED: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
+  RESPONDED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+};
+
+export function InvitationStatusBadge({ status }: { status: InvitationStatus }) {
+  return (
+    <Badge variant="outline" className={cn("shrink-0 border-transparent", statusBadge[status])}>
+      {INVITATION_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+export function InvitationCell({ guest }: { guest: GuestRow }) {
+  const { copyInvitationLink, dissolve, greetings } = useGuests();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const status = getInvitationStatus(guest.group);
+  const group = guest.group;
+  const greeting = group ? greetings.get(group.id) : undefined;
+
+  if (!group) return <InvitationStatusBadge status={status} />;
+
+  return (
+    <div className="flex min-w-0 items-center gap-1">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="min-w-0">
+            <InvitationStatusBadge status={status} />
+          </span>
+        </TooltipTrigger>
+        {greeting ? <TooltipContent>{greeting}</TooltipContent> : null}
+      </Tooltip>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-10 shrink-0 md:size-8"
+        onClick={() => copyInvitationLink(group.slug)}
+        aria-label="Скопіювати посилання на запрошення"
+        title="Скопіювати посилання"
+      >
+        <Copy />
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="size-10 shrink-0 md:size-8" aria-label="Дії із запрошенням">
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => window.open(invitationUrl(group.slug), "_blank", "noopener")}>
+            <ExternalLink />
+            Відкрити запрошення
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => copyInvitationLink(group.slug)}>
+            <Copy />
+            Скопіювати посилання
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={() => setConfirmOpen(true)}>
+            <Link2Off />
+            Розформувати запрошення
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Розформувати запрошення?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Посилання перестане працювати. Гості залишаться в списку зі статусом «Не створено»,
+              їхні відповіді збережуться.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Скасувати</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => dissolve(group.id)}>
+              Розформувати
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, fieldControl } from "@/components/forms/field";
@@ -21,6 +21,8 @@ type EventFormProps = {
 
 export function EventForm({ action, defaultValues = {}, submitLabel }: EventFormProps) {
   const [state, formAction, pending] = useActionState(action, initialActionState);
+  const [type, setType] = useState(defaultValues.type ?? "WEDDING");
+  const [timezone, setTimezone] = useState(defaultValues.timezone ?? DEFAULT_TIMEZONE);
   const errors = state.ok ? {} : (state.fieldErrors ?? {});
   const err = (key: string) => errors[key]?.[0];
 
@@ -60,9 +62,9 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="type" label="Тип події" error={err("type")}>
-            <Select name="type" defaultValue={defaultValues.type ?? "WEDDING"}>
+            <Select name="type" value={type} onValueChange={setType}>
               <SelectTrigger id="type" className={cn(fieldControl, "w-full")} {...invalid("type")}>
-                <SelectValue />
+                <SelectValue>{EVENT_TYPE_LABELS[type as keyof typeof EVENT_TYPE_LABELS]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {EVENT_TYPES.map((type) => (
@@ -74,9 +76,9 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
             </Select>
           </Field>
           <Field id="timezone" label="Часовий пояс" error={err("timezone")}>
-            <Select name="timezone" defaultValue={defaultValues.timezone ?? DEFAULT_TIMEZONE}>
+            <Select name="timezone" value={timezone} onValueChange={setTimezone}>
               <SelectTrigger id="timezone" className={cn(fieldControl, "w-full")} {...invalid("timezone")}>
-                <SelectValue />
+                <SelectValue>{TIMEZONES.find((tz) => tz.value === timezone)?.label}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {TIMEZONES.map((tz) => (
