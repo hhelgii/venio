@@ -1,18 +1,115 @@
 import type { Metadata } from "next";
-import { Palette } from "lucide-react";
 import { NoEvent } from "@/components/events/no-event";
-import { ComingSoon } from "@/components/layout/coming-soon";
+import { RsvpForm } from "@/components/invite/rsvp-form";
 import { PageHeader } from "@/components/layout/page-header";
+import { SelectTemplateButton } from "@/components/templates/select-template-button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getActiveEvent } from "@/lib/active-event";
+import { prisma } from "@/lib/db";
+import { formatGreeting } from "@/lib/greeting";
+import { ClassicTemplate } from "@/templates/classic/classic-template";
+import { resolveTemplate, templates } from "@/templates/registry";
 
 export const metadata: Metadata = { title: "Шаблони" };
 
+const SAMPLE_GUESTS = [
+  { id: "sample-1", firstName: "Олена", lastName: "Коваленко", vocativeName: "Олено", gender: "FEMALE" as const },
+  { id: "sample-2", firstName: "Тарас", lastName: "Шевчук", vocativeName: "Тарасе", gender: "MALE" as const },
+];
+
 export default async function TemplatesPage() {
   const active = await getActiveEvent();
+  if (!active) {
+    return (
+      <>
+        <PageHeader title="Шаблони" />
+        <NoEvent />
+      </>
+    );
+  }
+  const { event } = active;
+
+  // Для превʼю беремо реальну групу гостей (якщо є), інакше — приклад
+  const group = await prisma.invitationGroup.findFirst({
+    where: { eventId: event.id },
+    orderBy: { createdAt: "asc" },
+    select: {
+      guests: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, firstName: true, lastName: true, vocativeName: true, gender: true },
+      },
+    },
+  });
+  const previewGuests = group?.guests.length ? group.guests : SAMPLE_GUESTS;
+  const config = resolveTemplate(event.templateKey, event.templateConfig);
+
   return (
     <>
-      <PageHeader title="Шаблони" description="Оформлення онлайн-запрошення для ваших гостей." />
-      {active ? <ComingSoon icon={Palette} title="Шаблони запрошень" text="Перший адаптивний шаблон запрошення — у розробці." /> : <NoEvent />}
+      <PageHeader
+        title="Шаблони"
+        description="Оформлення сторінки, яку побачать гості за персональним посиланням."
+      />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <div className="grid gap-4">
+          {Object.values(templates).map((template) => {
+            const isActive = template.key === event.templateKey;
+            return (
+              <Card key={template.key} className={isActive ? "ring-2 ring-primary" : undefined}>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <CardTitle className="font-serif text-2xl">{template.name}</CardTitle>
+                    {isActive ? <Badge>Обрано</Badge> : null}
+                  </div>
+                  <CardDescription>{template.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                  <ul className="grid gap-1 text-sm text-muted-foreground">
+                    <li>• Персональне привітання для кожної групи гостей</li>
+                    <li>• Окрема відповідь за кожного гостя, готель, трансфер, побажання</li>
+                    <li>• Мапа, додавання в Google / Apple календар</li>
+                    <li>• Оптимізовано для Telegram, Viber та Instagram</li>
+                  </ul>
+                  <SelectTemplateButton eventId={event.id} templateKey={template.key} active={isActive} />
+                </CardContent>
+              </Card>
+            );
+          })}
+          <p className="text-sm text-muted-foreground">
+            Незабаром: більше шаблонів і редактор текстів, кольорів та питань.
+          </p>
+        </div>
+
+        {/* Превʼю в рамці телефона */}
+        <figure className="mx-auto w-full max-w-[390px]">
+          <div className="h-[min(760px,80dvh)] overflow-hidden rounded-[2.5rem] border-[10px] border-stone-900 bg-stone-900 shadow-xl">
+            <div className="h-full overflow-y-auto overscroll-contain rounded-[1.9rem]">
+              <ClassicTemplate
+                config={config}
+                event={event}
+                greeting={formatGreeting(previewGuests)}
+                calendar={null}
+                rsvp={
+                  <RsvpForm
+                    slug={null}
+                    guests={previewGuests.map((g) => ({
+                      id: g.id,
+                      name: [g.firstName, g.lastName].filter(Boolean).join(" "),
+                      attendance: "PENDING",
+                    }))}
+                    initial={{ responded: false, needsHotel: null, needsTransport: null, comment: null }}
+                    texts={config.texts}
+                    questions={config.questions}
+                  />
+                }
+              />
+            </div>
+          </div>
+          <figcaption className="mt-3 text-center text-xs text-muted-foreground">
+            Превʼю з даними вашої події. Відповіді в превʼю не зберігаються.
+          </figcaption>
+        </figure>
+      </div>
     </>
   );
 }

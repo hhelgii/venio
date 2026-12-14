@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // Стандартний репортер vitest 5 падає на провалених тестах у Windows — verbose стабільний
+    reporters: ["verbose"],
   },
 });

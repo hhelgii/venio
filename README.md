@@ -29,6 +29,7 @@ npm run dev
 | `npm run dev` | dev-сервер |
 | `npm run build` | продакшн-збірка |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm test` | unit-тести (Vitest) |
 | `npm run db:migrate` | створити й застосувати міграцію (dev) |
 | `npm run db:deploy` | застосувати міграції (prod) |
 | `npm run db:studio` | Prisma Studio |
