@@ -1,0 +1,288 @@
+// Venio — схема бази даних
+// Підключення до БД налаштовано в prisma.config.ts (Prisma 7).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Auth.js ─────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  memberships   EventMember[]
+  createdEvents Event[]        @relation("EventCreator")
+  sentInvites   EventInvite[]  @relation("InviteSender")
+  rsvpEdits     RsvpResponse[] @relation("RsvpEditor")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ───────────────────── Події та доступ ─────────────────────
+
+enum EventType {
+  WEDDING
+  BIRTHDAY
+  ANNIVERSARY
+  PARTY
+  CORPORATE
+  OTHER
+}
+
+enum MemberRole {
+  OWNER
+  CO_HOST
+  VIEWER // зарезервовано на майбутнє
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+model Event {
+  id              String    @id @default(cuid())
+  title           String
+  type            EventType @default(WEDDING)
+  description     String?   @db.Text
+  startsAt        DateTime?
+  endsAt          DateTime?
+  timezone        String    @default("Europe/Kyiv")
+  locationName    String?
+  locationAddress String?
+  locationUrl     String?
+  rsvpDeadline    DateTime?
+  coverImageUrl   String?
+
+  templateKey    String @default("classic")
+  templateConfig Json? // оверрайди користувача для майбутнього редактора шаблонів
+
+  currency    String   @default("UAH") // для майбутнього бюджету
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy        User              @relation("EventCreator", fields: [createdById], references: [id])
+  members          EventMember[]
+  invites          EventInvite[]
+  guests           Guest[]
+  invitationGroups InvitationGroup[]
+  rsvpResponses    RsvpResponse[]
+  // vendors       Vendor[]
+  // budgetItems   BudgetItem[]
+
+  @@index([createdById])
+}
+
+model EventMember {
+  id        String     @id @default(cuid())
+  eventId   String
+  userId    String
+  role      MemberRole @default(CO_HOST)
+  createdAt DateTime   @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+model EventInvite {
+  id          String       @id @default(cuid())
+  eventId     String
+  email       String
+  role        MemberRole   @default(CO_HOST)
+  tokenHash   String       @unique // SHA-256; сирий токен існує лише в листі
+  status      InviteStatus @default(PENDING)
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime     @default(now())
+
+  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  invitedBy User  @relation("InviteSender", fields: [invitedById], references: [id])
+
+  @@index([eventId, status])
+  @@index([email])
+}
+
+// ─────────────────── Гості та запрошення ───────────────────
+
+enum Gender {
+  MALE // "Дорогий"
+  FEMALE // "Дорога"
+  UNSPECIFIED
+}
+
+enum AttendanceStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+model Guest {
+  id                String  @id @default(cuid())
+  eventId           String
+  invitationGroupId String?
+
+  firstName    String
+  lastName     String?
+  vocativeName String? // "Олено", "Тарасе"; fallback → firstName
+  gender       Gender  @default(UNSPECIFIED)
+  phone        String?
+  email        String?
+
+  attendance     AttendanceStatus @default(PENDING)
+  needsHotel     Boolean? // null = ще не відповів
+  needsTransport Boolean?
+  comment        String?          @db.Text // від гостя
+  notes          String?          @db.Text // внутрішні нотатки організаторів
+  customAnswers  Json? // відповіді на питання шаблону
+  respondedAt    DateTime?
+
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event           Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  invitationGroup InvitationGroup? @relation(fields: [invitationGroupId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, attendance])
+  @@index([invitationGroupId])
+}
+
+model InvitationGroup {
+  id           String    @id @default(cuid())
+  eventId      String
+  slug         String    @unique // nanoid, URL-safe
+  label        String? // "Родина Коваленків"
+  viewedAt     DateTime? // перший перегляд
+  lastViewedAt DateTime?
+  viewCount    Int       @default(0)
+  respondedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  event     Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guests    Guest[]
+  responses RsvpResponse[]
+
+  @@index([eventId])
+}
+
+enum RsvpSource {
+  GUEST
+  ADMIN
+}
+
+// Історія надсилань RSVP (аудит + дані для email-сповіщень)
+model RsvpResponse {
+  id                String     @id @default(cuid())
+  eventId           String
+  invitationGroupId String?
+  source            RsvpSource @default(GUEST)
+  editedById        String?
+  payload           Json // { guests: [{ id, attendance }], needsHotel, needsTransport, comment, answers }
+  createdAt         DateTime   @default(now())
+
+  event           Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  invitationGroup InvitationGroup? @relation(fields: [invitationGroupId], references: [id], onDelete: SetNull)
+  editedBy        User?            @relation("RsvpEditor", fields: [editedById], references: [id], onDelete: SetNull)
+
+  @@index([eventId, createdAt])
+  @@index([invitationGroupId])
+}
+
+// ─────────── Майбутнє масштабування (не входить у MVP) ───────────
+// enum VendorCategory { VENUE CATERING PHOTO VIDEO MUSIC DECOR FLORIST ATTIRE BEAUTY TRANSPORT CAKE OTHER }
+// enum VendorStatus   { CONSIDERING CONTACTED BOOKED CANCELLED }
+//
+// model Vendor {
+//   id          String         @id @default(cuid())
+//   eventId     String
+//   name        String
+//   category    VendorCategory @default(OTHER)
+//   status      VendorStatus   @default(CONSIDERING)
+//   contactName String?
+//   phone       String?
+//   email       String?
+//   website     String?
+//   notes       String?        @db.Text
+//   createdAt   DateTime       @default(now())
+//   updatedAt   DateTime       @updatedAt
+//   event       Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+//   budgetItems BudgetItem[]
+//   @@index([eventId, category])
+// }
+//
+// model BudgetItem {
+//   id            String    @id @default(cuid())
+//   eventId       String
+//   vendorId      String?
+//   title         String
+//   category      String?
+//   plannedAmount Decimal   @db.Decimal(12, 2)
+//   actualAmount  Decimal?  @db.Decimal(12, 2)
+//   paidAmount    Decimal   @default(0) @db.Decimal(12, 2)
+//   dueDate       DateTime?
+//   notes         String?   @db.Text
+//   createdAt     DateTime  @default(now())
+//   updatedAt     DateTime  @updatedAt
+//   event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+//   vendor        Vendor?   @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+//   @@index([eventId])
+// }
