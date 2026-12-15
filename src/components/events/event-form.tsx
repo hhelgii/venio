@@ -128,8 +128,8 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
           </Field>
           <Field
             id="rsvpDeadline"
-            label="Відповісти до"
-            hint="Дедлайн для відповіді гостей"
+            label="Деактивувати запрошення після"
+            hint="Після цієї дати гості бачать запрошення лише для перегляду й не можуть змінити відповідь. Для окремого запрошення можна задати власну дату."
             error={err("rsvpDeadline")}
           >
             <Input

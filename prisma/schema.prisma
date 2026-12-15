@@ -14,20 +14,37 @@ datasource db {
 // ───────────────────────── Auth.js ─────────────────────────
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                String    @id @default(cuid())
+  name              String?
+  email             String    @unique
+  emailVerified     DateTime?
+  image             String?
+  passwordHash      String? // bcrypt; null — обліковий запис без пароля (Google / старий вхід за посиланням)
+  passwordChangedAt DateTime? // сесії (JWT), видані раніше, стають недійсними
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
-  accounts      Account[]
-  sessions      Session[]
-  memberships   EventMember[]
-  createdEvents Event[]        @relation("EventCreator")
-  sentInvites   EventInvite[]  @relation("InviteSender")
-  rsvpEdits     RsvpResponse[] @relation("RsvpEditor")
+  accounts            Account[]
+  sessions            Session[]
+  memberships         EventMember[]
+  createdEvents       Event[]              @relation("EventCreator")
+  sentInvites         EventInvite[]        @relation("InviteSender")
+  rsvpEdits           RsvpResponse[]       @relation("RsvpEditor")
+  passwordResetTokens PasswordResetToken[]
+}
+
+// Одноразові токени відновлення пароля (у БД — лише SHA-256 хеш)
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Account {
@@ -104,7 +121,7 @@ model Event {
   locationName    String?
   locationAddress String?
   locationUrl     String?
-  rsvpDeadline    DateTime?
+  rsvpDeadline    DateTime? // після цієї дати запрошення стають «лише для перегляду»
   coverImageUrl   String?
 
   templateKey    String @default("classic")
@@ -168,6 +185,12 @@ enum Gender {
   UNSPECIFIED
 }
 
+// Форма звертання для одиночних запрошень
+enum Formality {
+  TY // "ти": "Дорогий Тарасе!"
+  VY // "Ви": "Шановний Тарасе!"
+}
+
 enum AttendanceStatus {
   PENDING
   CONFIRMED
@@ -181,15 +204,16 @@ model Guest {
 
   firstName    String
   lastName     String?
-  vocativeName String? // "Олено", "Тарасе"; fallback → firstName
-  gender       Gender  @default(UNSPECIFIED)
+  vocativeName String? // "Олено", "Тарасе" — лише ручне введення; порожнє → автопідказка під час показу
+  gender       Gender    @default(UNSPECIFIED)
+  formality    Formality @default(VY)
   phone        String?
   email        String?
 
   attendance     AttendanceStatus @default(PENDING)
   needsHotel     Boolean? // null = ще не відповів
   needsTransport Boolean?
-  comment        String?          @db.Text // від гостя
+  comment        String?          @db.Text // від гостя (окремо для кожного гостя)
   notes          String?          @db.Text // внутрішні нотатки організаторів
   customAnswers  Json? // відповіді на питання шаблону
   respondedAt    DateTime?
@@ -206,16 +230,17 @@ model Guest {
 }
 
 model InvitationGroup {
-  id           String    @id @default(cuid())
-  eventId      String
-  slug         String    @unique // nanoid, URL-safe
-  label        String? // "Родина Коваленків"
-  viewedAt     DateTime? // перший перегляд
-  lastViewedAt DateTime?
-  viewCount    Int       @default(0)
-  respondedAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id               String    @id @default(cuid())
+  eventId          String
+  slug             String    @unique // nanoid, URL-safe
+  customSalutation String? // власне звертання в шапці ("Дорога родино Коваленків!"); null → з імен гостей
+  expiresAt        DateTime? // власний дедлайн відповіді; null → Event.rsvpDeadline
+  viewedAt         DateTime? // перший перегляд
+  lastViewedAt     DateTime?
+  viewCount        Int       @default(0)
+  respondedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   event     Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   guests    Guest[]
@@ -236,7 +261,7 @@ model RsvpResponse {
   invitationGroupId String?
   source            RsvpSource @default(GUEST)
   editedById        String?
-  payload           Json // { guests: [{ id, attendance }], needsHotel, needsTransport, comment, answers }
+  payload           Json // { guests: [{ id, attendance, needsHotel, needsTransport, comment }] }
   createdAt         DateTime   @default(now())
 
   event           Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)

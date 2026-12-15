@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import { Copy, ExternalLink, Link2Off, MoreHorizontal } from "lucide-react";
+import { Copy, ExternalLink, Link2Off, MoreHorizontal, Settings2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,10 +24,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { ATTENDANCE_LABELS, GENDER_LABELS, type EditableGuestField, type GuestRow } from "@/lib/guests";
+import { suggestVocative } from "@/lib/greeting";
+import {
+  ATTENDANCE_LABELS,
+  FORMALITY_LABELS,
+  GENDER_LABELS,
+  type EditableGuestField,
+  type GuestRow,
+} from "@/lib/guests";
 import { getInvitationStatus, INVITATION_STATUS_LABELS, type InvitationStatus } from "@/lib/invitations";
 import { cn } from "@/lib/utils";
 import { invitationUrl, useGuests } from "./guests-context";
+import { InvitationSettingsDialog } from "./invitation-settings";
 
 /** Мобільні елементи вищі (touch-friendly), у таблиці на desktop — компактні. */
 const control = "h-10 md:h-8";
@@ -107,6 +115,23 @@ export function EditableText({
   );
 }
 
+/**
+ * Кличний відмінок — лише те, що ввів організатор. Якщо порожньо, сіра підказка
+ * показує, що підставиться в привітання автоматично (у БД вона не записується).
+ */
+export function VocativeCell({ guest, className }: { guest: GuestRow; className?: string }) {
+  const suggestion = suggestVocative(guest.firstName, guest.gender);
+  return (
+    <EditableText
+      guest={guest}
+      field="vocativeName"
+      label="Кличний відмінок"
+      placeholder={`${suggestion} · авто`}
+      className={className}
+    />
+  );
+}
+
 // ───────────── Списки ─────────────
 
 const attendanceStyles: Record<GuestRow["attendance"], string> = {
@@ -141,13 +166,31 @@ export function GenderSelect({ guest, className }: { guest: GuestRow; className?
   const { updateField } = useGuests();
   return (
     <Select value={guest.gender} onValueChange={(v) => updateField(guest.id, "gender", v)}>
-      <SelectTrigger aria-label="Звертання (Дорогий/Дорога)" className={cn(control, "w-full", className)}>
+      <SelectTrigger aria-label="Стать (Дорогий/Дорога, Шановний/Шановна)" className={cn(control, "w-full", className)}>
         <SelectValue>{GENDER_LABELS[guest.gender]}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {(Object.keys(GENDER_LABELS) as GuestRow["gender"][]).map((key) => (
           <SelectItem key={key} value={key}>
             {GENDER_LABELS[key]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function FormalitySelect({ guest, className }: { guest: GuestRow; className?: string }) {
+  const { updateField } = useGuests();
+  return (
+    <Select value={guest.formality} onValueChange={(v) => updateField(guest.id, "formality", v)}>
+      <SelectTrigger aria-label="Форма звертання (ти / Ви)" className={cn(control, "w-full", className)}>
+        <SelectValue>{FORMALITY_LABELS[guest.formality]}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {(Object.keys(FORMALITY_LABELS) as GuestRow["formality"][]).map((key) => (
+          <SelectItem key={key} value={key}>
+            {FORMALITY_LABELS[key]}
           </SelectItem>
         ))}
       </SelectContent>
@@ -207,8 +250,9 @@ export function InvitationStatusBadge({ status }: { status: InvitationStatus }) 
 }
 
 export function InvitationCell({ guest }: { guest: GuestRow }) {
-  const { copyInvitationLink, dissolve, greetings } = useGuests();
+  const { copyInvitationLink, dissolve, greetings, autoGreetings } = useGuests();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const status = getInvitationStatus(guest.group);
   const group = guest.group;
   const greeting = group ? greetings.get(group.id) : undefined;
@@ -250,6 +294,10 @@ export function InvitationCell({ guest }: { guest: GuestRow }) {
             <Copy />
             Скопіювати посилання
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+            <Settings2 />
+            Звертання і термін
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={() => setConfirmOpen(true)}>
             <Link2Off />
@@ -257,6 +305,12 @@ export function InvitationCell({ guest }: { guest: GuestRow }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <InvitationSettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        group={group}
+        autoGreeting={autoGreetings.get(group.id) ?? ""}
+      />
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

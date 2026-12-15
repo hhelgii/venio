@@ -14,7 +14,6 @@ export type TemplateEvent = {
   startsAt: Date | null;
   endsAt: Date | null;
   timezone: string;
-  rsvpDeadline: Date | null;
   locationName: string | null;
   locationAddress: string | null;
   locationUrl: string | null;
@@ -25,6 +24,10 @@ type ClassicTemplateProps = {
   event: TemplateEvent;
   greeting: string;
   calendar?: { googleUrl: string; icsUrl: string } | null;
+  /** Дедлайн відповіді (власний для запрошення або загальний для події) */
+  rsvpDeadline?: Date | null;
+  /** Дедлайн минув — показуємо, що прийом відповідей завершено */
+  rsvpClosed?: boolean;
   /** Блок RSVP (форма або її превʼю) */
   rsvp: ReactNode;
 };
@@ -36,7 +39,15 @@ const fmt = (date: Date, tz: string, pattern: string) => format(new TZDate(date,
  * месенджерів (Telegram, Viber, Instagram) — без hover-залежних елементів, з
  * адаптивною типографікою (clamp) та урахуванням safe-area.
  */
-export function ClassicTemplate({ config, event, greeting, calendar, rsvp }: ClassicTemplateProps) {
+export function ClassicTemplate({
+  config,
+  event,
+  greeting,
+  calendar,
+  rsvpDeadline = null,
+  rsvpClosed = false,
+  rsvp,
+}: ClassicTemplateProps) {
   const { texts, sections } = config;
   const tz = event.timezone;
   const mapsUrl =
@@ -157,13 +168,23 @@ export function ClassicTemplate({ config, event, greeting, calendar, rsvp }: Cla
             {texts.rsvpTitle}
           </h2>
           <p className="mx-auto mt-3 max-w-prose text-center text-pretty text-stone-600">
-            {texts.rsvpDescription}
-            {event.rsvpDeadline ? (
+            {rsvpClosed && rsvpDeadline ? (
               <>
-                {" "}
-                Чекаємо на відповідь до <strong className="font-semibold text-stone-800">{fmt(event.rsvpDeadline, tz, "d MMMM")}</strong>.
+                Термін відповіді минув{" "}
+                <strong className="font-semibold text-stone-800">{fmt(rsvpDeadline, tz, "d MMMM 'о' HH:mm")}</strong>.
               </>
-            ) : null}
+            ) : (
+              <>
+                {texts.rsvpDescription}
+                {rsvpDeadline ? (
+                  <>
+                    {" "}
+                    Чекаємо на відповідь до{" "}
+                    <strong className="font-semibold text-stone-800">{fmt(rsvpDeadline, tz, "d MMMM, HH:mm")}</strong>.
+                  </>
+                ) : null}
+              </>
+            )}
           </p>
           <div className="mt-6">{rsvp}</div>
         </section>

@@ -96,8 +96,13 @@ async function JoinContent({ params }: Pick<PageProps<"/join/[token]">, "params"
                 Увійти, щоб прийняти
               </Link>
             </Button>
+            <Button asChild variant="outline" className="h-11 w-full">
+              <Link href={`/register?callbackUrl=${encodeURIComponent(`/join/${token}`)}`}>
+                Зареєструватися
+              </Link>
+            </Button>
             <p className="text-xs text-muted-foreground">
-              Увійдіть з адресою {maskEmail(invite.email)}. Якщо облікового запису немає — він створиться автоматично.
+              Використайте адресу {maskEmail(invite.email)} — запрошення надіслано саме на неї.
             </p>
           </>
         ) : emailMatches ? (

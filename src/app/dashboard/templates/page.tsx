@@ -7,15 +7,16 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getActiveEvent } from "@/lib/active-event";
 import { prisma } from "@/lib/db";
-import { formatGreeting } from "@/lib/greeting";
+import { audienceFor, invitationGreeting } from "@/lib/greeting";
+import { effectiveDeadline } from "@/lib/invitations";
 import { ClassicTemplate } from "@/templates/classic/classic-template";
-import { resolveTemplate, templates } from "@/templates/registry";
+import { configForAudience, resolveTemplate, templates } from "@/templates/registry";
 
 export const metadata: Metadata = { title: "Шаблони" };
 
 const SAMPLE_GUESTS = [
-  { id: "sample-1", firstName: "Олена", lastName: "Коваленко", vocativeName: "Олено", gender: "FEMALE" as const },
-  { id: "sample-2", firstName: "Тарас", lastName: "Шевчук", vocativeName: "Тарасе", gender: "MALE" as const },
+  { id: "sample-1", firstName: "Олена", lastName: "Коваленко", vocativeName: "Олено", gender: "FEMALE" as const, formality: "VY" as const },
+  { id: "sample-2", firstName: "Тарас", lastName: "Шевчук", vocativeName: "Тарасе", gender: "MALE" as const, formality: "VY" as const },
 ];
 
 export default async function TemplatesPage() {
@@ -35,14 +36,20 @@ export default async function TemplatesPage() {
     where: { eventId: event.id },
     orderBy: { createdAt: "asc" },
     select: {
+      customSalutation: true,
+      expiresAt: true,
       guests: {
         orderBy: { createdAt: "asc" },
-        select: { id: true, firstName: true, lastName: true, vocativeName: true, gender: true },
+        select: { id: true, firstName: true, lastName: true, vocativeName: true, gender: true, formality: true },
       },
     },
   });
-  const previewGuests = group?.guests.length ? group.guests : SAMPLE_GUESTS;
-  const config = resolveTemplate(event.templateKey, event.templateConfig);
+  const realGroup = group?.guests.length ? group : null;
+  const previewGuests = realGroup?.guests ?? SAMPLE_GUESTS;
+  const config = configForAudience(
+    resolveTemplate(event.templateKey, event.templateConfig),
+    audienceFor(previewGuests),
+  );
 
   return (
     <>
@@ -66,7 +73,8 @@ export default async function TemplatesPage() {
                 <CardContent className="grid gap-4">
                   <ul className="grid gap-1 text-sm text-muted-foreground">
                     <li>• Персональне привітання для кожної групи гостей</li>
-                    <li>• Окрема відповідь за кожного гостя, готель, трансфер, побажання</li>
+                    <li>• Окрема відповідь за кожного гостя: присутність, готель, трансфер, коментар</li>
+                    <li>• Звертання на «ти» або «Ви» для одиночних запрошень</li>
                     <li>• Мапа, додавання в Google / Apple календар</li>
                     <li>• Оптимізовано для Telegram, Viber та Instagram</li>
                   </ul>
@@ -87,8 +95,9 @@ export default async function TemplatesPage() {
               <ClassicTemplate
                 config={config}
                 event={event}
-                greeting={formatGreeting(previewGuests)}
+                greeting={invitationGreeting(realGroup?.customSalutation, previewGuests)}
                 calendar={null}
+                rsvpDeadline={effectiveDeadline(realGroup?.expiresAt, event.rsvpDeadline)}
                 rsvp={
                   <RsvpForm
                     slug={null}
@@ -96,8 +105,11 @@ export default async function TemplatesPage() {
                       id: g.id,
                       name: [g.firstName, g.lastName].filter(Boolean).join(" "),
                       attendance: "PENDING",
+                      needsHotel: null,
+                      needsTransport: null,
+                      comment: null,
                     }))}
-                    initial={{ responded: false, needsHotel: null, needsTransport: null, comment: null }}
+                    responded={false}
                     texts={config.texts}
                     questions={config.questions}
                   />

@@ -1,4 +1,5 @@
 import { classicConfig } from "./classic/config";
+import type { Audience } from "@/lib/greeting";
 import type { TemplateConfig, TemplateOverrides } from "./types";
 
 /** Реєстр шаблонів. Новий шаблон = новий конфіг + компонент, без змін у БД. */
@@ -39,4 +40,10 @@ export function resolveTemplate(templateKey: string, overrides?: unknown): Templ
   const base = isTemplateKey(templateKey) ? templates[templateKey] : templates[DEFAULT_TEMPLATE];
   const { key, name, description, ...rest } = base;
   return { key, name, description, ...mergeKnown(rest, overrides as TemplateOverrides) };
+}
+
+/** Конфіг з текстами під адресата: кілька гостей («ви»), один на «Ви» або один на «ти». */
+export function configForAudience(config: TemplateConfig, audience: Audience): TemplateConfig {
+  if (audience === "plural") return config;
+  return { ...config, texts: { ...config.texts, ...config.audienceTexts[audience] } };
 }

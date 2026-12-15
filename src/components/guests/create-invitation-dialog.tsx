@@ -14,12 +14,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { formatGreeting } from "@/lib/greeting";
-import type { GuestRow } from "@/lib/guests";
+import { FORMALITY_LABELS, type GuestRow } from "@/lib/guests";
 import { createInvitation } from "@/server/actions/guests";
 import { copyText } from "./copy";
 import { invitationUrl, useGuests } from "./guests-context";
+import {
+  emptyInvitationSettings,
+  InvitationSettingsFields,
+  settingsPayload,
+  type InvitationSettingsDraft,
+} from "./invitation-settings";
 
 export function CreateInvitationDialog({
   open,
@@ -33,18 +38,20 @@ export function CreateInvitationDialog({
   onCreated: () => void;
 }) {
   const { eventId } = useGuests();
-  const [label, setLabel] = useState("");
+  const [settings, setSettings] = useState<InvitationSettingsDraft>(emptyInvitationSettings);
   const [moveExisting, setMoveExisting] = useState(false);
   const [created, setCreated] = useState<{ url: string; greeting: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const alreadyInvited = selected.filter((g) => g.group);
-  const greeting = formatGreeting(selected);
+  const autoGreeting = formatGreeting(selected);
+  const greeting = (settings.useCustom && settings.customSalutation.trim()) || autoGreeting;
+  const single = selected.length === 1 ? selected[0] : null;
 
   function handleOpenChange(next: boolean) {
     if (!next) {
-      setLabel("");
+      setSettings(emptyInvitationSettings);
       setMoveExisting(false);
       setCreated(null);
       setCopied(false);
@@ -57,7 +64,7 @@ export function CreateInvitationDialog({
       const result = await createInvitation(
         eventId,
         selected.map((g) => g.id),
-        { label, moveExisting },
+        { ...settingsPayload(settings), moveExisting },
       );
       if (result.ok && result.data) {
         setCreated({ url: invitationUrl(result.data.slug), greeting });
@@ -77,7 +84,7 @@ export function CreateInvitationDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         {created ? (
           <>
             <DialogHeader>
@@ -107,22 +114,13 @@ export function CreateInvitationDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid gap-1.5">
-              <span className="text-xs font-medium text-muted-foreground">Привітання</span>
-              <p className="rounded-lg bg-muted px-3 py-2 font-serif text-lg leading-snug">{greeting}</p>
-            </div>
+            <InvitationSettingsFields value={settings} onChange={setSettings} autoGreeting={autoGreeting} />
 
-            <div className="grid gap-1.5">
-              <Label htmlFor="invitation-label">Назва (для вас, необов&apos;язково)</Label>
-              <Input
-                id="invitation-label"
-                value={label}
-                onChange={(e) => setLabel(e.target.value)}
-                maxLength={80}
-                placeholder="Родина Коваленків"
-                className="h-11 text-base sm:h-9 sm:text-sm"
-              />
-            </div>
+            {single ? (
+              <p className="text-xs text-muted-foreground">
+                Звертання до гостя: {FORMALITY_LABELS[single.formality]}. Змінити можна в колонці «Форма звертання».
+              </p>
+            ) : null}
 
             {alreadyInvited.length > 0 ? (
               <div className="grid gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">

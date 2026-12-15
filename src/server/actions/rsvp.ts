@@ -1,24 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { rsvpNotificationEmail } from "@/emails/rsvp-notification";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
-import { formatGreeting } from "@/lib/greeting";
+import { invitationGreeting } from "@/lib/greeting";
+import { effectiveDeadline, isRsvpClosed } from "@/lib/invitations";
 import { rateLimit } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request";
 import { getSession } from "@/lib/session";
 import { absoluteUrl } from "@/lib/site";
 import { rsvpSchema, type RsvpInput } from "@/lib/validations/rsvp";
+import { resolveTemplate } from "@/templates/registry";
 import type { ActionResult } from "./types";
 
 const SLUG_RE = /^[2-9a-km-z]{10}$/;
-
-async function clientIp() {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-}
 
 /**
  * Фіксує перегляд запрошення. Викликається з браузера після гідрації —
@@ -71,47 +68,59 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
     select: {
       id: true,
       respondedAt: true,
+      expiresAt: true,
+      customSalutation: true,
       eventId: true,
       event: {
         select: {
           title: true,
+          rsvpDeadline: true,
           templateKey: true,
+          templateConfig: true,
           members: { select: { user: { select: { email: true } } } },
         },
       },
-      guests: { select: { id: true, firstName: true, lastName: true, vocativeName: true, gender: true } },
+      guests: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, firstName: true, lastName: true, vocativeName: true, gender: true, formality: true },
+      },
     },
   });
   if (!group) return { ok: false, error: "Запрошення не знайдено" };
 
+  // Після дедлайну гості не можуть ні надіслати, ні змінити відповідь (організатори — можуть у таблиці)
+  if (isRsvpClosed(effectiveDeadline(group.expiresAt, group.event.rsvpDeadline))) {
+    return { ok: false, error: "Термін відповіді на це запрошення минув." };
+  }
+
   // Відповідь має містити рівно гостей цієї групи — не більше й не менше
   const groupIds = new Set(group.guests.map((g) => g.id));
-  const answers = new Map(parsed.data.guests.map((g) => [g.id, g.attendance]));
+  const answers = new Map(parsed.data.guests.map((g) => [g.id, g]));
   if (answers.size !== groupIds.size || [...answers.keys()].some((id) => !groupIds.has(id))) {
     return { ok: false, error: "Список гостей змінився. Оновіть сторінку." };
   }
 
-  const anyAttending = [...answers.values()].includes("CONFIRMED");
-  const needsHotel = anyAttending ? parsed.data.needsHotel : null;
-  const needsTransport = anyAttending ? parsed.data.needsTransport : null;
-  const comment = parsed.data.comment;
+  // Вимкнені в шаблоні питання не зберігаємо; готель/трансфер — лише для тих, хто прийде
+  const { questions } = resolveTemplate(group.event.templateKey, group.event.templateConfig);
+  const normalized = group.guests.map((guest) => {
+    const answer = answers.get(guest.id)!;
+    const attending = answer.attendance === "CONFIRMED";
+    return {
+      id: guest.id,
+      attendance: answer.attendance,
+      needsHotel: attending && questions.hotel.enabled ? answer.needsHotel : null,
+      needsTransport: attending && questions.transport.enabled ? answer.needsTransport : null,
+      comment: questions.comment.enabled ? answer.comment : undefined,
+    };
+  });
+
   const now = new Date();
   const isUpdate = Boolean(group.respondedAt);
 
   await prisma.$transaction([
-    ...group.guests.map((guest) => {
-      const attending = answers.get(guest.id) === "CONFIRMED";
-      return prisma.guest.update({
-        where: { id: guest.id },
-        data: {
-          attendance: answers.get(guest.id),
-          needsHotel: attending ? needsHotel : null,
-          needsTransport: attending ? needsTransport : null,
-          comment,
-          respondedAt: now,
-        },
-      });
-    }),
+    ...normalized.map(({ id, ...data }) =>
+      prisma.guest.update({ where: { id }, data: { ...data, respondedAt: now } }),
+    ),
     prisma.invitationGroup.update({
       where: { id: group.id },
       data: { respondedAt: now },
@@ -124,7 +133,7 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
         eventId: group.eventId,
         invitationGroupId: group.id,
         source: "GUEST",
-        payload: { guests: parsed.data.guests, needsHotel, needsTransport, comment },
+        payload: { guests: normalized.map((g) => ({ ...g, comment: g.comment ?? null })) },
       },
     }),
   ]);
@@ -134,20 +143,24 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
 
   // Сповіщення організаторам — після відповіді гостю, щоб не затримувати UI
   const recipients = group.event.members.map((m) => m.user.email).filter(Boolean);
+  const byId = new Map(normalized.map((g) => [g.id, g]));
   after(async () => {
     try {
       await sendEmail({
         to: recipients,
         ...rsvpNotificationEmail({
           eventTitle: group.event.title,
-          greeting: formatGreeting(group.guests),
-          guests: group.guests.map((g) => ({
-            name: [g.firstName, g.lastName].filter(Boolean).join(" "),
-            attending: answers.get(g.id) === "CONFIRMED",
-          })),
-          needsHotel,
-          needsTransport,
-          comment,
+          greeting: invitationGreeting(group.customSalutation, group.guests),
+          guests: group.guests.map((g) => {
+            const answer = byId.get(g.id)!;
+            return {
+              name: [g.firstName, g.lastName].filter(Boolean).join(" "),
+              attending: answer.attendance === "CONFIRMED",
+              needsHotel: answer.needsHotel,
+              needsTransport: answer.needsTransport,
+              comment: answer.comment ?? null,
+            };
+          }),
           isUpdate,
           dashboardUrl: absoluteUrl("/dashboard/guests"),
         }),

@@ -38,9 +38,11 @@ import { AddGuestForm, BulkAddDialog } from "./add-guest";
 import {
   AttendanceSelect,
   EditableText,
+  FormalitySelect,
   GenderSelect,
   InvitationCell,
   TriStateSelect,
+  VocativeCell,
 } from "./cells";
 import { CreateInvitationDialog } from "./create-invitation-dialog";
 import { GuestCard } from "./guest-card";
@@ -99,18 +101,21 @@ const columns = helper.columns([
     sortFn: "text",
     cell: ({ row }) => <EditableText guest={row.original} field="lastName" label="Прізвище" />,
   }),
-  helper.accessor("gender", {
-    header: "Звертання",
-    enableSorting: false,
-    cell: ({ row }) => <GenderSelect guest={row.original} />,
-  }),
   helper.accessor((g) => g.vocativeName ?? "", {
     id: "vocativeName",
     header: "Кличний відмінок",
     enableSorting: false,
-    cell: ({ row }) => (
-      <EditableText guest={row.original} field="vocativeName" label="Кличний відмінок" placeholder={row.original.firstName} />
-    ),
+    cell: ({ row }) => <VocativeCell guest={row.original} />,
+  }),
+  helper.accessor("gender", {
+    header: "Стать",
+    enableSorting: false,
+    cell: ({ row }) => <GenderSelect guest={row.original} />,
+  }),
+  helper.accessor("formality", {
+    header: () => <span title="Для запрошень на одного гостя">Форма звертання</span>,
+    enableSorting: false,
+    cell: ({ row }) => <FormalitySelect guest={row.original} />,
   }),
   helper.accessor("attendance", {
     header: "Присутність",
@@ -150,8 +155,9 @@ const columnClass: Record<string, string> = {
   select: "sticky left-0 z-10 w-11 min-w-11 bg-inherit pl-3",
   firstName: "sticky left-11 z-10 min-w-36 bg-inherit shadow-[inset_-1px_0_0_var(--border)]",
   lastName: "min-w-36",
+  vocativeName: "min-w-40",
   gender: "min-w-32",
-  vocativeName: "min-w-36",
+  formality: "min-w-32",
   attendance: "min-w-32",
   needsHotel: "min-w-24",
   needsTransport: "min-w-24",

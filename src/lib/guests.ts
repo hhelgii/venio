@@ -1,4 +1,4 @@
-import type { AttendanceStatus, Gender } from "@/generated/prisma/enums";
+import type { AttendanceStatus, Formality, Gender } from "@/generated/prisma/enums";
 
 export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
   PENDING: "Очікуємо",
@@ -6,10 +6,17 @@ export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
   DECLINED: "Не буде",
 };
 
+/** Стать визначає форму звертання: Дорога/Шановна чи Дорогий/Шановний. */
 export const GENDER_LABELS: Record<Gender, string> = {
-  FEMALE: "Дорога",
-  MALE: "Дорогий",
-  UNSPECIFIED: "—",
+  FEMALE: "Жінка",
+  MALE: "Чоловік",
+  UNSPECIFIED: "Не вказано",
+};
+
+/** Форма звертання — діє для запрошень на одного гостя. */
+export const FORMALITY_LABELS: Record<Formality, string> = {
+  VY: "На «Ви»",
+  TY: "На «ти»",
 };
 
 /** Рядок гостя, що передається з сервера в таблицю (серіалізовані дати). */
@@ -19,6 +26,7 @@ export type GuestRow = {
   lastName: string | null;
   vocativeName: string | null;
   gender: Gender;
+  formality: Formality;
   attendance: AttendanceStatus;
   needsHotel: boolean | null;
   needsTransport: boolean | null;
@@ -26,7 +34,9 @@ export type GuestRow = {
   group: {
     id: string;
     slug: string;
-    label: string | null;
+    customSalutation: string | null;
+    /** Власний дедлайн запрошення (ISO) або null — тоді діє дедлайн події */
+    expiresAt: string | null;
     viewedAt: string | null;
     respondedAt: string | null;
   } | null;
@@ -37,6 +47,7 @@ export type EditableGuestField =
   | "lastName"
   | "vocativeName"
   | "gender"
+  | "formality"
   | "attendance"
   | "needsHotel"
   | "needsTransport"

@@ -107,7 +107,7 @@ export default function HomePage() {
               <Link href="/login">Увійти</Link>
             </Button>
             <Button asChild className="hidden h-9 sm:inline-flex">
-              <Link href="/login">Створити запрошення</Link>
+              <Link href="/register">Створити запрошення</Link>
             </Button>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function HomePage() {
               </p>
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
                 <Button asChild size="lg" className="h-12 w-full px-6 text-base sm:w-auto">
-                  <Link href="/login">
+                  <Link href="/register">
                     Почати безкоштовно
                     <ArrowRight />
                   </Link>
@@ -259,7 +259,7 @@ export default function HomePage() {
               Створіть подію та надішліть перші запрошення вже сьогодні.
             </p>
             <Button asChild size="lg" variant="secondary" className="mt-8 h-12 px-6 text-base">
-              <Link href="/login">
+              <Link href="/register">
                 Створити запрошення
                 <ArrowRight />
               </Link>

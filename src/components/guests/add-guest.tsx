@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { FORMALITY_LABELS, GENDER_LABELS } from "@/lib/guests";
 import { addGuest, addGuestsBulk } from "@/server/actions/guests";
 import { useGuests } from "./guests-context";
 
@@ -27,6 +28,7 @@ export function AddGuestForm() {
   const { eventId } = useGuests();
   const [pending, startTransition] = useTransition();
   const [gender, setGender] = useState("UNSPECIFIED");
+  const [formality, setFormality] = useState("VY");
   const firstNameRef = useRef<HTMLInputElement>(null);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -42,12 +44,15 @@ export function AddGuestForm() {
       const result = await addGuest(eventId, {
         firstName,
         lastName: String(data.get("lastName") ?? ""),
+        vocativeName: String(data.get("vocativeName") ?? ""),
         gender,
+        formality,
       });
       if (result.ok) {
         toast.success(result.message);
         form.reset();
         setGender("UNSPECIFIED");
+        setFormality("VY");
         firstNameRef.current?.focus();
       } else {
         toast.error(result.error);
@@ -56,29 +61,60 @@ export function AddGuestForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_1fr_160px_auto] sm:items-end">
-      <div className="grid gap-1.5">
+    <form
+      onSubmit={onSubmit}
+      className="grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 lg:grid-cols-[1fr_1fr_1fr_130px_120px_auto] lg:items-end"
+    >
+      <div className="col-span-2 grid gap-1.5 sm:col-span-1">
         <Label htmlFor="new-firstName">Ім&apos;я</Label>
         <Input ref={firstNameRef} id="new-firstName" name="firstName" placeholder="Олена" maxLength={80} autoComplete="off" className={control} />
       </div>
-      <div className="grid gap-1.5">
+      <div className="col-span-2 grid gap-1.5 sm:col-span-1">
         <Label htmlFor="new-lastName">Прізвище</Label>
         <Input id="new-lastName" name="lastName" placeholder="Коваленко" maxLength={80} autoComplete="off" className={control} />
       </div>
+      <div className="col-span-2 grid gap-1.5 lg:col-span-1">
+        <Label htmlFor="new-vocativeName">Кличний відмінок</Label>
+        <Input
+          id="new-vocativeName"
+          name="vocativeName"
+          placeholder="Олено (необов'язково)"
+          maxLength={80}
+          autoComplete="off"
+          className={control}
+        />
+      </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="new-gender">Звертання</Label>
+        <Label htmlFor="new-gender">Стать</Label>
         <Select value={gender} onValueChange={setGender}>
           <SelectTrigger id="new-gender" className={`${control} w-full`}>
-            <SelectValue>{{ FEMALE: "Дорога", MALE: "Дорогий", UNSPECIFIED: "Не вказано" }[gender]}</SelectValue>
+            <SelectValue>{GENDER_LABELS[gender as keyof typeof GENDER_LABELS]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="FEMALE">Дорога</SelectItem>
-            <SelectItem value="MALE">Дорогий</SelectItem>
-            <SelectItem value="UNSPECIFIED">Не вказано</SelectItem>
+            {Object.entries(GENDER_LABELS).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
-      <Button type="submit" disabled={pending} className="h-11 sm:h-9">
+      <div className="grid gap-1.5">
+        <Label htmlFor="new-formality">Звертання</Label>
+        <Select value={formality} onValueChange={setFormality}>
+          <SelectTrigger id="new-formality" className={`${control} w-full`}>
+            <SelectValue>{FORMALITY_LABELS[formality as keyof typeof FORMALITY_LABELS]}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(FORMALITY_LABELS).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <Button type="submit" disabled={pending} className="col-span-2 h-11 sm:h-9 lg:col-span-1">
         {pending ? <Loader2 className="animate-spin" /> : <Plus />}
         Додати
       </Button>
@@ -118,7 +154,7 @@ export function BulkAddDialog() {
         <DialogHeader>
           <DialogTitle>Додати гостей списком</DialogTitle>
           <DialogDescription>
-            Один гість на рядок: «Ім&apos;я Прізвище». Кличний відмінок заповниться автоматично — перевірте його в таблиці.
+            Один гість на рядок: «Ім&apos;я Прізвище». Кличний відмінок, стать і форму звертання вкажіть потім у таблиці.
           </DialogDescription>
         </DialogHeader>
         <Textarea

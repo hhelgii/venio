@@ -3,11 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { suggestVocative } from "@/lib/greeting";
+import { localInputToDate } from "@/lib/dates";
 import type { EditableGuestField } from "@/lib/guests";
 import { PermissionError, requireEventMember } from "@/lib/permissions";
 import { generateInvitationSlug } from "@/lib/slug";
-import { guestFieldSchemas, invitationLabelSchema, newGuestSchema } from "@/lib/validations/guest";
+import {
+  guestFieldSchemas,
+  invitationSettingsSchema,
+  newGuestSchema,
+  type InvitationSettingsInput,
+} from "@/lib/validations/guest";
 import type { ActionResult } from "./types";
 
 const MAX_GUESTS_PER_EVENT = 2000;
@@ -38,26 +43,25 @@ async function assertCapacity(eventId: string, adding: number) {
 
 export async function addGuest(
   eventId: string,
-  input: { firstName: string; lastName?: string; gender: string },
+  input: { firstName: string; lastName?: string; vocativeName?: string; gender: string; formality: string },
 ): Promise<ActionResult> {
   if (!(await canManage(eventId))) return forbidden;
 
-  const parsed = newGuestSchema.safeParse({ lastName: "", ...input });
+  const parsed = newGuestSchema.safeParse({ lastName: "", vocativeName: "", ...input });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Некоректні дані" };
   if (!(await assertCapacity(eventId, 1))) {
     return { ok: false, error: `Максимум ${MAX_GUESTS_PER_EVENT} гостей на подію` };
   }
 
-  const { firstName, lastName, gender } = parsed.data;
-  await prisma.guest.create({
-    data: { eventId, firstName, lastName, gender, vocativeName: suggestVocative(firstName, gender) },
-  });
+  // Кличний відмінок зберігається рівно так, як його ввели (або порожнім) — без автозаповнення.
+  const { firstName } = parsed.data;
+  await prisma.guest.create({ data: { eventId, ...parsed.data } });
 
   revalidateGuests();
   return { ok: true, message: `${firstName} додано до списку` };
 }
 
-/** Масове додавання: один гість на рядок у форматі "Ім'я Прізвище". */
+/** Масове додавання: один гість на рядок у форматі "Ім'я Прізвище". Кличний відмінок не заповнюється. */
 export async function addGuestsBulk(eventId: string, text: string): Promise<ActionResult> {
   if (!(await canManage(eventId))) return forbidden;
 
@@ -79,7 +83,6 @@ export async function addGuestsBulk(eventId: string, text: string): Promise<Acti
       eventId,
       firstName,
       lastName: rest.join(" ").slice(0, 80) || null,
-      vocativeName: suggestVocative(firstName),
     };
   });
 
@@ -132,12 +135,26 @@ async function deleteEmptyGroups(tx: Prisma.TransactionClient, groupIds: string[
   await tx.invitationGroup.deleteMany({ where: { id: { in: groupIds }, guests: { none: {} } } });
 }
 
+/** Налаштування запрошення → дані для БД (дата — у часовому поясі події). */
+async function parseInvitationSettings(eventId: string, input: InvitationSettingsInput) {
+  const parsed = invitationSettingsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Некоректні дані" } as const;
+
+  let expiresAt: Date | null = null;
+  if (parsed.data.expiresAt) {
+    const event = await prisma.event.findUniqueOrThrow({ where: { id: eventId }, select: { timezone: true } });
+    expiresAt = localInputToDate(parsed.data.expiresAt, event.timezone);
+    if (!expiresAt) return { ok: false, error: "Некоректна дата" } as const;
+  }
+  return { ok: true, data: { customSalutation: parsed.data.customSalutation, expiresAt } } as const;
+}
+
 export type CreateInvitationResult = ActionResult<{ slug: string }> & { conflict?: boolean };
 
 export async function createInvitation(
   eventId: string,
   guestIds: string[],
-  options: { label?: string; moveExisting?: boolean } = {},
+  options: Partial<InvitationSettingsInput> & { moveExisting?: boolean } = {},
 ): Promise<CreateInvitationResult> {
   if (!(await canManage(eventId))) return forbidden;
 
@@ -145,8 +162,11 @@ export async function createInvitation(
   if (uniqueIds.length === 0) return { ok: false, error: "Оберіть хоча б одного гостя" };
   if (uniqueIds.length > 30) return { ok: false, error: "В одному запрошенні може бути до 30 гостей" };
 
-  const label = invitationLabelSchema.safeParse(options.label ?? "");
-  if (!label.success) return { ok: false, error: label.error.issues[0]?.message ?? "Некоректна назва" };
+  const settings = await parseInvitationSettings(eventId, {
+    customSalutation: options.customSalutation ?? "",
+    expiresAt: options.expiresAt ?? "",
+  });
+  if (!settings.ok) return { ok: false, error: settings.error };
 
   const guests = await prisma.guest.findMany({
     where: { id: { in: uniqueIds }, eventId },
@@ -170,7 +190,7 @@ export async function createInvitation(
     try {
       await prisma.$transaction(async (tx) => {
         const group = await tx.invitationGroup.create({
-          data: { eventId, slug, label: label.data },
+          data: { eventId, slug, ...settings.data },
           select: { id: true },
         });
         await tx.guest.updateMany({
@@ -188,6 +208,23 @@ export async function createInvitation(
     }
   }
   return { ok: false, error: "Не вдалося створити запрошення. Спробуйте ще раз." };
+}
+
+/** Змінити власне звертання та/або термін відповіді наявного запрошення. */
+export async function updateInvitationSettings(
+  groupId: string,
+  input: InvitationSettingsInput,
+): Promise<ActionResult> {
+  const group = await prisma.invitationGroup.findUnique({ where: { id: groupId }, select: { eventId: true } });
+  if (!group) return { ok: false, error: "Запрошення не знайдено" };
+  if (!(await canManage(group.eventId))) return forbidden;
+
+  const settings = await parseInvitationSettings(group.eventId, input);
+  if (!settings.ok) return { ok: false, error: settings.error };
+
+  await prisma.invitationGroup.update({ where: { id: groupId }, data: settings.data });
+  revalidateGuests();
+  return { ok: true, message: "Запрошення оновлено" };
 }
 
 /** Розформувати запрошення: гості повертаються до статусу «Не створено». */

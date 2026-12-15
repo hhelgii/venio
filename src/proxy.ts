@@ -1,20 +1,21 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 
-// Оптимістична перевірка: лише наявність cookie сесії (без звернення до БД).
-// Повна перевірка сесії виконується в src/app/dashboard/layout.tsx через auth().
-const SESSION_COOKIES = ["authjs.session-token", "__Secure-authjs.session-token"];
+/**
+ * Захист /dashboard/*: повна перевірка сесії ще до рендеру — підпис JWT,
+ * існування користувача в БД і чи не змінювався пароль після входу (див. callbacks.jwt).
+ * Недійсна/підроблена cookie → 307 на /login (Auth.js заодно прибирає зіпсовану cookie).
+ *
+ * Це перший рубіж, а не єдиний: layout дашборду і кожна серверна дія
+ * окремо перевіряють користувача (requireUser / requireEventMember).
+ */
+export const proxy = auth((request) => {
+  if (request.auth?.user) return NextResponse.next();
 
-export function proxy(request: NextRequest) {
-  const hasSession = SESSION_COOKIES.some((name) => request.cookies.has(name));
-
-  if (!hasSession) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname + request.nextUrl.search);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  return NextResponse.next();
-}
+  const loginUrl = new URL("/login", request.nextUrl);
+  loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname + request.nextUrl.search);
+  return NextResponse.redirect(loginUrl);
+});
 
 export const config = {
   matcher: ["/dashboard/:path*"],

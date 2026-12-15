@@ -20,3 +20,17 @@ export function getInvitationStatus(
 export function invitationPath(slug: string) {
   return `/invite/${slug}`;
 }
+
+/** Дедлайн відповіді запрошення: власний (InvitationGroup.expiresAt) або загальний для події. */
+export function effectiveDeadline(
+  groupExpiresAt: Date | string | null | undefined,
+  eventDeadline: Date | string | null | undefined,
+): Date | null {
+  const value = groupExpiresAt ?? eventDeadline;
+  return value ? new Date(value) : null;
+}
+
+/** Після дедлайну запрошення доступне лише для перегляду. */
+export function isRsvpClosed(deadline: Date | null, now: Date = new Date()) {
+  return deadline !== null && now.getTime() >= deadline.getTime();
+}

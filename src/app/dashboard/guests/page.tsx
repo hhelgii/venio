@@ -30,12 +30,20 @@ export default async function GuestsPage() {
       lastName: true,
       vocativeName: true,
       gender: true,
+      formality: true,
       attendance: true,
       needsHotel: true,
       needsTransport: true,
       comment: true,
       invitationGroup: {
-        select: { id: true, slug: true, label: true, viewedAt: true, respondedAt: true },
+        select: {
+          id: true,
+          slug: true,
+          customSalutation: true,
+          expiresAt: true,
+          viewedAt: true,
+          respondedAt: true,
+        },
       },
     },
   });
@@ -45,6 +53,7 @@ export default async function GuestsPage() {
     group: group
       ? {
           ...group,
+          expiresAt: group.expiresAt?.toISOString() ?? null,
           viewedAt: group.viewedAt?.toISOString() ?? null,
           respondedAt: group.respondedAt?.toISOString() ?? null,
         }
@@ -57,7 +66,14 @@ export default async function GuestsPage() {
         title="Гості"
         description="Редагуйте будь-яку клітинку, оберіть гостей і створіть для них персональне запрошення."
       />
-      <GuestsProvider eventId={active.event.id} guests={rows}>
+      <GuestsProvider
+        eventId={active.event.id}
+        eventSettings={{
+          timezone: active.event.timezone,
+          rsvpDeadline: active.event.rsvpDeadline?.toISOString() ?? null,
+        }}
+        guests={rows}
+      >
         <GuestsTable />
       </GuestsProvider>
     </>

@@ -4,7 +4,15 @@ import { ChevronDown } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { GuestRow } from "@/lib/guests";
 import { cn } from "@/lib/utils";
-import { AttendanceSelect, EditableText, GenderSelect, InvitationCell, TriStateSelect } from "./cells";
+import {
+  AttendanceSelect,
+  EditableText,
+  FormalitySelect,
+  GenderSelect,
+  InvitationCell,
+  TriStateSelect,
+  VocativeCell,
+} from "./cells";
 
 /** Мобільне представлення гостя: усі поля редагуються inline, деталі — в розгортці. */
 export function GuestCard({
@@ -43,6 +51,11 @@ export function GuestCard({
         <Labeled label="Трансфер">
           <TriStateSelect guest={guest} field="needsTransport" label="Потрібен трансфер" />
         </Labeled>
+        <div className="col-span-2">
+          <Labeled label="Коментар гостя">
+            <EditableText guest={guest} field="comment" label="Коментар" className="border" multiline />
+          </Labeled>
+        </div>
         <div className="col-span-2 min-w-0">
           <InvitationCell guest={guest} />
         </div>
@@ -50,7 +63,7 @@ export function GuestCard({
 
       <details className="group mt-2 border-t pt-2">
         <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
-          Ім&apos;я, звертання, коментар
+          Ім&apos;я та звертання
           <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
         </summary>
         <div className="grid grid-cols-2 gap-2 pt-1">
@@ -60,23 +73,17 @@ export function GuestCard({
           <Labeled label="Прізвище">
             <EditableText guest={guest} field="lastName" label="Прізвище" className="border" />
           </Labeled>
-          <Labeled label="Звертання">
-            <GenderSelect guest={guest} />
-          </Labeled>
-          <Labeled label="Кличний відмінок">
-            <EditableText
-              guest={guest}
-              field="vocativeName"
-              label="Кличний відмінок"
-              placeholder={guest.firstName}
-              className="border"
-            />
-          </Labeled>
           <div className="col-span-2">
-            <Labeled label="Коментар">
-              <EditableText guest={guest} field="comment" label="Коментар" className="border" />
+            <Labeled label="Кличний відмінок">
+              <VocativeCell guest={guest} className="border" />
             </Labeled>
           </div>
+          <Labeled label="Стать">
+            <GenderSelect guest={guest} />
+          </Labeled>
+          <Labeled label="Форма звертання">
+            <FormalitySelect guest={guest} />
+          </Labeled>
         </div>
       </details>
     </article>

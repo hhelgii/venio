@@ -26,11 +26,21 @@ function reducer(state: GuestRow[], patch: Patch): GuestRow[] {
   }
 }
 
+/** Налаштування події, потрібні таблиці (дедлайн — для форм запрошень). */
+export type EventSettings = {
+  timezone: string;
+  /** Дедлайн відповіді події (ISO) — діє, якщо в запрошення немає власного */
+  rsvpDeadline: string | null;
+};
+
 type GuestsContextValue = {
   eventId: string;
+  event: EventSettings;
   guests: GuestRow[];
-  /** groupId → привітання ("Дорогі Олено та Тарасе!") */
+  /** groupId → привітання в шапці ("Дорогі Олено та Тарасе!" або власне звертання) */
   greetings: Map<string, string>;
+  /** groupId → привітання, згенероване з імен (без власного звертання) */
+  autoGreetings: Map<string, string>;
   pending: boolean;
   updateField: (id: string, field: EditableGuestField, value: unknown) => void;
   removeGuests: (ids: string[]) => Promise<boolean>;
@@ -52,10 +62,12 @@ export function invitationUrl(slug: string) {
 
 export function GuestsProvider({
   eventId,
+  eventSettings,
   guests: serverGuests,
   children,
 }: {
   eventId: string;
+  eventSettings: EventSettings;
   guests: GuestRow[];
   children: ReactNode;
 }) {
@@ -73,19 +85,27 @@ export function GuestsProvider({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [pending]);
 
-  const greetings = useMemo(() => {
-    const byGroup = new Map<string, GuestRow[]>();
+  const { greetings, autoGreetings } = useMemo(() => {
+    const byGroup = new Map<string, { custom: string | null; members: GuestRow[] }>();
     for (const guest of guests) {
       if (!guest.group) continue;
-      byGroup.set(guest.group.id, [...(byGroup.get(guest.group.id) ?? []), guest]);
+      const entry = byGroup.get(guest.group.id) ?? { custom: guest.group.customSalutation, members: [] };
+      entry.members.push(guest);
+      byGroup.set(guest.group.id, entry);
     }
-    return new Map([...byGroup].map(([id, members]) => [id, formatGreeting(members)]));
+    const auto = new Map([...byGroup].map(([id, { members }]) => [id, formatGreeting(members)]));
+    const final = new Map(
+      [...byGroup].map(([id, { custom }]) => [id, custom?.trim() || auto.get(id)!]),
+    );
+    return { greetings: final, autoGreetings: auto };
   }, [guests]);
 
   const value: GuestsContextValue = {
     eventId,
+    event: eventSettings,
     guests,
     greetings,
+    autoGreetings,
     pending,
     updateField(id, field, fieldValue) {
       startTransition(async () => {

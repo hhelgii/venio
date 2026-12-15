@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { RsvpForm } from "@/components/invite/rsvp-form";
 import { ViewTracker } from "@/components/invite/view-tracker";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { formatEventDate } from "@/lib/dates";
 import { getInvitation, type InvitationData } from "@/lib/invitation-data";
+import { isRsvpClosed } from "@/lib/invitations";
 import { absoluteUrl } from "@/lib/site";
 import { ClassicTemplate } from "@/templates/classic/classic-template";
 
@@ -44,7 +46,10 @@ export default async function InvitePage({ params }: PageProps<"/invite/[slug]">
   const invitation = await getInvitation(slug);
   if (!invitation) notFound();
 
-  const { event, config, greeting } = invitation;
+  // Час запиту (а не збірки): чи минув дедлайн, перевіряється на кожен перегляд
+  await connection();
+  const { event, config, greeting, deadline } = invitation;
+  const closed = isRsvpClosed(deadline);
   const inviteUrl = absoluteUrl(`/invite/${slug}`);
   const calendar = event.startsAt
     ? {
@@ -69,26 +74,34 @@ export default async function InvitePage({ params }: PageProps<"/invite/[slug]">
         event={event}
         greeting={greeting}
         calendar={calendar}
-        rsvp={<RsvpForm slug={slug} {...rsvpProps(invitation)} texts={config.texts} questions={config.questions} />}
+        rsvpDeadline={deadline}
+        rsvpClosed={closed}
+        rsvp={
+          <RsvpForm
+            slug={slug}
+            {...rsvpProps(invitation)}
+            closed={closed}
+            texts={config.texts}
+            questions={config.questions}
+          />
+        }
       />
     </>
   );
 }
 
+/** Поточні відповіді кожного гостя (окремо: присутність, готель, трансфер, коментар). */
 function rsvpProps(invitation: InvitationData) {
-  const attending = invitation.guests.find((g) => g.attendance === "CONFIRMED");
   return {
+    responded: Boolean(invitation.respondedAt),
     guests: invitation.guests.map((g) => ({
       id: g.id,
       name: [g.firstName, g.lastName].filter(Boolean).join(" "),
       attendance: g.attendance,
+      needsHotel: g.needsHotel,
+      needsTransport: g.needsTransport,
+      comment: g.comment,
     })),
-    initial: {
-      responded: Boolean(invitation.respondedAt),
-      needsHotel: attending?.needsHotel ?? null,
-      needsTransport: attending?.needsTransport ?? null,
-      comment: invitation.guests[0]?.comment ?? null,
-    },
   };
 }
 

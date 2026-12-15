@@ -7,12 +7,15 @@ const optionalName = z
   .transform((v) => (v === "" ? null : v));
 
 export const genderSchema = z.enum(["MALE", "FEMALE", "UNSPECIFIED"]);
+export const formalitySchema = z.enum(["TY", "VY"]);
 export const attendanceSchema = z.enum(["PENDING", "CONFIRMED", "DECLINED"]);
 
 export const newGuestSchema = z.object({
   firstName: z.string().trim().min(1, "Вкажіть ім'я").max(80, "Максимум 80 символів"),
   lastName: optionalName,
+  vocativeName: optionalName,
   gender: genderSchema,
+  formality: formalitySchema,
 });
 
 /** Схема для кожного поля, яке можна редагувати inline. */
@@ -21,6 +24,7 @@ export const guestFieldSchemas = {
   lastName: optionalName,
   vocativeName: optionalName,
   gender: genderSchema,
+  formality: formalitySchema,
   attendance: attendanceSchema,
   needsHotel: z.boolean().nullable(),
   needsTransport: z.boolean().nullable(),
@@ -31,8 +35,22 @@ export const guestFieldSchemas = {
     .transform((v) => (v === "" ? null : v)),
 } as const;
 
-export const invitationLabelSchema = z
+/** Власне звертання в шапці запрошення ("Дорога родино Коваленків!"); порожнє → з імен. */
+export const customSalutationSchema = z
   .string()
   .trim()
-  .max(80, "Максимум 80 символів")
+  .max(120, "Максимум 120 символів")
   .transform((v) => (v === "" ? null : v));
+
+/** Значення <input type="datetime-local"> або порожній рядок (= дедлайн події). */
+export const localDateTimeSchema = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), "Некоректна дата");
+
+export const invitationSettingsSchema = z.object({
+  customSalutation: customSalutationSchema,
+  expiresAt: localDateTimeSchema,
+});
+
+export type InvitationSettingsInput = z.input<typeof invitationSettingsSchema>;

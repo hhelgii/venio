@@ -1,24 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { formatGreeting, joinUkrainian, suggestVocative } from "./greeting";
+import { addressName, audienceFor, formatGreeting, invitationGreeting, joinUkrainian, suggestVocative } from "./greeting";
 
 describe("formatGreeting", () => {
-  it("1 гостя жіночого роду", () => {
-    expect(formatGreeting([{ firstName: "Олена", vocativeName: "Олено", gender: "FEMALE" }])).toBe("Дорога Олено!");
+  it("1 гостя на «ти», жіночий рід", () => {
+    expect(formatGreeting([{ firstName: "Олена", vocativeName: "Олено", gender: "FEMALE", formality: "TY" }])).toBe("Дорога Олено!");
   });
 
-  it("1 гостя чоловічого роду", () => {
-    expect(formatGreeting([{ firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE" }])).toBe("Дорогий Тарасе!");
+  it("1 гостя на «ти», чоловічий рід", () => {
+    expect(formatGreeting([{ firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE", formality: "TY" }])).toBe("Дорогий Тарасе!");
+  });
+
+  it("1 гостя на «Ви» (за замовчуванням)", () => {
+    expect(formatGreeting([{ firstName: "Олена", vocativeName: "Олено", gender: "FEMALE", formality: "VY" }])).toBe("Шановна Олено!");
+    expect(formatGreeting([{ firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE" }])).toBe("Шановний Тарасе!");
   });
 
   it("1 гість без статі — нейтральне звертання", () => {
-    expect(formatGreeting([{ firstName: "Саша", vocativeName: "Сашо", gender: "UNSPECIFIED" }])).toBe("Вітаємо, Сашо!");
+    expect(formatGreeting([{ firstName: "Саша", vocativeName: "Сашо", formality: "VY" }])).toBe("Вітаємо, Сашо!");
+    expect(formatGreeting([{ firstName: "Саша", vocativeName: "Сашо", formality: "TY" }])).toBe("Привіт, Сашо!");
   });
 
-  it("2 гості", () => {
+  it("2 гості — «Дорогі», форма звертання не впливає", () => {
     expect(
       formatGreeting([
-        { firstName: "Олена", vocativeName: "Олено", gender: "FEMALE" },
-        { firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE" },
+        { firstName: "Олена", vocativeName: "Олено", gender: "FEMALE", formality: "VY" },
+        { firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE", formality: "TY" },
       ]),
     ).toBe("Дорогі Олено та Тарасе!");
   });
@@ -34,12 +40,44 @@ describe("formatGreeting", () => {
     ).toBe("Дорогі Олено, Тарасе, Марто та Іване!");
   });
 
-  it("fallback на firstName, якщо кличного відмінка немає", () => {
-    expect(formatGreeting([{ firstName: "Олена", vocativeName: "  ", gender: "FEMALE" }])).toBe("Дорога Олена!");
+  it("введений вручну кличний відмінок використовується як є, без змін", () => {
+    expect(formatGreeting([{ firstName: "Олена", vocativeName: "Оленко", gender: "FEMALE", formality: "TY" }])).toBe("Дорога Оленко!");
+    expect(addressName({ firstName: "Тарас", vocativeName: "  пане Тарасе " })).toBe("пане Тарасе");
+  });
+
+  it("порожній кличний відмінок → автопідказка лише під час показу", () => {
+    expect(formatGreeting([{ firstName: "Олена", vocativeName: "  ", gender: "FEMALE", formality: "TY" }])).toBe("Дорога Олено!");
+    expect(addressName({ firstName: "Тарас", vocativeName: null, gender: "MALE" })).toBe("Тарасе");
   });
 
   it("порожня група", () => {
     expect(formatGreeting([])).toBe("Дорогі гості!");
+  });
+});
+
+describe("invitationGreeting", () => {
+  const guests = [
+    { firstName: "Олена", vocativeName: "Олено" },
+    { firstName: "Тарас", vocativeName: "Тарасе" },
+  ];
+  it("власне звертання має пріоритет", () => {
+    expect(invitationGreeting("Дорога родино Коваленків!", guests)).toBe("Дорога родино Коваленків!");
+  });
+  it("порожнє власне звертання → з імен", () => {
+    expect(invitationGreeting("   ", guests)).toBe("Дорогі Олено та Тарасе!");
+    expect(invitationGreeting(null, guests)).toBe("Дорогі Олено та Тарасе!");
+  });
+});
+
+describe("audienceFor", () => {
+  it.each([
+    [[{ formality: "TY" as const }], "informal"],
+    [[{ formality: "VY" as const }], "formal"],
+    [[{}], "formal"],
+    [[{ formality: "TY" as const }, { formality: "TY" as const }], "plural"],
+    [[], "plural"],
+  ])("%j → %s", (guests, expected) => {
+    expect(audienceFor(guests)).toBe(expected);
   });
 });
 
