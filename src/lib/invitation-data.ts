@@ -17,6 +17,7 @@ export const getInvitation = cache(async (slug: string) => {
       id: true,
       slug: true,
       respondedAt: true,
+      salutationPrefix: true,
       customSalutation: true,
       expiresAt: true,
       event: {
@@ -62,7 +63,7 @@ export const getInvitation = cache(async (slug: string) => {
     ...group,
     config,
     audience,
-    greeting: invitationGreeting(group.customSalutation, group.guests),
+    greeting: invitationGreeting(group, group.guests),
     /** Після цієї дати гості бачать запрошення лише для перегляду */
     deadline: effectiveDeadline(group.expiresAt, group.event.rsvpDeadline),
   };

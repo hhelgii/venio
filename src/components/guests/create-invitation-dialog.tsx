@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatGreeting } from "@/lib/greeting";
-import { FORMALITY_LABELS, type GuestRow } from "@/lib/guests";
+import type { GuestRow } from "@/lib/guests";
 import { createInvitation } from "@/server/actions/guests";
 import { copyText } from "./copy";
 import { invitationUrl, useGuests } from "./guests-context";
@@ -45,9 +45,8 @@ export function CreateInvitationDialog({
   const [pending, startTransition] = useTransition();
 
   const alreadyInvited = selected.filter((g) => g.group);
-  const autoGreeting = formatGreeting(selected);
-  const greeting = (settings.useCustom && settings.customSalutation.trim()) || autoGreeting;
-  const single = selected.length === 1 ? selected[0] : null;
+  const greeting =
+    (settings.useCustom && settings.customSalutation.trim()) || formatGreeting(selected, settings.salutationPrefix);
 
   function handleOpenChange(next: boolean) {
     if (!next) {
@@ -114,13 +113,7 @@ export function CreateInvitationDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <InvitationSettingsFields value={settings} onChange={setSettings} autoGreeting={autoGreeting} />
-
-            {single ? (
-              <p className="text-xs text-muted-foreground">
-                Звертання до гостя: {FORMALITY_LABELS[single.formality]}. Змінити можна в колонці «Форма звертання».
-              </p>
-            ) : null}
+            <InvitationSettingsFields value={settings} onChange={setSettings} guests={selected} />
 
             {alreadyInvited.length > 0 ? (
               <div className="grid gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">

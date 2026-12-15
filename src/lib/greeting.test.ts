@@ -1,52 +1,73 @@
 import { describe, expect, it } from "vitest";
-import { addressName, audienceFor, formatGreeting, invitationGreeting, joinUkrainian, suggestVocative } from "./greeting";
+import {
+  addressName,
+  audienceFor,
+  formatGreeting,
+  invitationGreeting,
+  joinUkrainian,
+  resolvePrefix,
+  salutationOptions,
+  suggestVocative,
+  toneOf,
+} from "./greeting";
+
+const olena = { firstName: "Олена", vocativeName: "Олено", gender: "FEMALE" as const };
+const taras = { firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE" as const };
+const marta = { firstName: "Марта", vocativeName: "Марто", gender: "FEMALE" as const };
+
+describe("salutationOptions", () => {
+  it("1 чоловік", () => expect(salutationOptions([taras])).toEqual(["Дорогий", "Шановний", "Любий"]));
+  it("1 жінка", () => expect(salutationOptions([olena])).toEqual(["Дорога", "Шановна", "Люба"]));
+  it("2+ гості", () => expect(salutationOptions([olena, taras])).toEqual(["Дорогі", "Шановні", "Любі"]));
+});
+
+describe("resolvePrefix", () => {
+  it("без вибору — Дорогий / Дорога / Дорогі", () => {
+    expect(resolvePrefix(null, [taras])).toBe("Дорогий");
+    expect(resolvePrefix(undefined, [olena])).toBe("Дорога");
+    expect(resolvePrefix("", [olena, taras])).toBe("Дорогі");
+  });
+  it("узгоджує збережене слово з актуальним складом гостей", () => {
+    expect(resolvePrefix("Шановна", [olena, taras])).toBe("Шановні");
+    expect(resolvePrefix("Люба", [taras])).toBe("Любий");
+    expect(resolvePrefix("Шановні", [olena])).toBe("Шановна");
+  });
+  it("невідоме слово → Дорог-", () => {
+    expect(resolvePrefix("Привіт", [olena])).toBe("Дорога");
+    expect(toneOf("Привіт")).toBeNull();
+  });
+});
 
 describe("formatGreeting", () => {
-  it("1 гостя на «ти», жіночий рід", () => {
-    expect(formatGreeting([{ firstName: "Олена", vocativeName: "Олено", gender: "FEMALE", formality: "TY" }])).toBe("Дорога Олено!");
+  it("1 гість", () => {
+    expect(formatGreeting([olena], "Люба")).toBe("Люба Олено!");
+    expect(formatGreeting([taras], "Шановний")).toBe("Шановний Тарасе!");
+    expect(formatGreeting([taras])).toBe("Дорогий Тарасе!");
   });
 
-  it("1 гостя на «ти», чоловічий рід", () => {
-    expect(formatGreeting([{ firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE", formality: "TY" }])).toBe("Дорогий Тарасе!");
-  });
-
-  it("1 гостя на «Ви» (за замовчуванням)", () => {
-    expect(formatGreeting([{ firstName: "Олена", vocativeName: "Олено", gender: "FEMALE", formality: "VY" }])).toBe("Шановна Олено!");
-    expect(formatGreeting([{ firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE" }])).toBe("Шановний Тарасе!");
-  });
-
-  it("1 гість без статі — нейтральне звертання", () => {
-    expect(formatGreeting([{ firstName: "Саша", vocativeName: "Сашо", formality: "VY" }])).toBe("Вітаємо, Сашо!");
-    expect(formatGreeting([{ firstName: "Саша", vocativeName: "Сашо", formality: "TY" }])).toBe("Привіт, Сашо!");
-  });
-
-  it("2 гості — «Дорогі», форма звертання не впливає", () => {
-    expect(
-      formatGreeting([
-        { firstName: "Олена", vocativeName: "Олено", gender: "FEMALE", formality: "VY" },
-        { firstName: "Тарас", vocativeName: "Тарасе", gender: "MALE", formality: "TY" },
-      ]),
-    ).toBe("Дорогі Олено та Тарасе!");
+  it("2 гості", () => {
+    expect(formatGreeting([olena, taras], "Шановні")).toBe("Шановні Олено та Тарасе!");
   });
 
   it("3+ гості", () => {
-    expect(
-      formatGreeting([
-        { firstName: "Олена", vocativeName: "Олено" },
-        { firstName: "Тарас", vocativeName: "Тарасе" },
-        { firstName: "Марта", vocativeName: "Марто" },
-        { firstName: "Іван", vocativeName: "Іване" },
-      ]),
-    ).toBe("Дорогі Олено, Тарасе, Марто та Іване!");
+    expect(formatGreeting([olena, taras, { ...marta, vocativeName: "Марійко" }], "Шановні")).toBe(
+      "Шановні Олено, Тарасе та Марійко!",
+    );
+    expect(formatGreeting([olena, taras, marta])).toBe("Дорогі Олено, Тарасе та Марто!");
+  });
+
+  it("форма «ти»/«Ви» не змінює вступне слово", () => {
+    expect(formatGreeting([{ ...olena, formality: "TY" }])).toBe("Дорога Олено!");
+    expect(formatGreeting([{ ...olena, formality: "VY" }])).toBe("Дорога Олено!");
   });
 
   it("введений вручну кличний відмінок використовується як є, без змін", () => {
-    expect(formatGreeting([{ firstName: "Олена", vocativeName: "Оленко", gender: "FEMALE", formality: "TY" }])).toBe("Дорога Оленко!");
+    expect(formatGreeting([{ ...olena, vocativeName: "Оленко" }], "Люба")).toBe("Люба Оленко!");
     expect(addressName({ firstName: "Тарас", vocativeName: "  пане Тарасе " })).toBe("пане Тарасе");
   });
 
   it("порожній кличний відмінок → автопідказка лише під час показу", () => {
-    expect(formatGreeting([{ firstName: "Олена", vocativeName: "  ", gender: "FEMALE", formality: "TY" }])).toBe("Дорога Олено!");
+    expect(formatGreeting([{ ...olena, vocativeName: "  " }])).toBe("Дорога Олено!");
     expect(addressName({ firstName: "Тарас", vocativeName: null, gender: "MALE" })).toBe("Тарасе");
   });
 
@@ -56,16 +77,14 @@ describe("formatGreeting", () => {
 });
 
 describe("invitationGreeting", () => {
-  const guests = [
-    { firstName: "Олена", vocativeName: "Олено" },
-    { firstName: "Тарас", vocativeName: "Тарасе" },
-  ];
-  it("власне звертання має пріоритет", () => {
-    expect(invitationGreeting("Дорога родино Коваленків!", guests)).toBe("Дорога родино Коваленків!");
+  it("власне звертання має пріоритет і виводиться без змін", () => {
+    expect(invitationGreeting({ customSalutation: "Дорога родино Коваленків!", salutationPrefix: "Шановні" }, [olena, taras])).toBe(
+      "Дорога родино Коваленків!",
+    );
   });
-  it("порожнє власне звертання → з імен", () => {
-    expect(invitationGreeting("   ", guests)).toBe("Дорогі Олено та Тарасе!");
-    expect(invitationGreeting(null, guests)).toBe("Дорогі Олено та Тарасе!");
+  it("інакше — вибране вступне слово + імена", () => {
+    expect(invitationGreeting({ customSalutation: "   ", salutationPrefix: "Любі" }, [olena, taras])).toBe("Любі Олено та Тарасе!");
+    expect(invitationGreeting(null, [olena, taras])).toBe("Дорогі Олено та Тарасе!");
   });
 });
 

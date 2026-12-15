@@ -36,6 +36,7 @@ export default async function TemplatesPage() {
     where: { eventId: event.id },
     orderBy: { createdAt: "asc" },
     select: {
+      salutationPrefix: true,
       customSalutation: true,
       expiresAt: true,
       guests: {
@@ -95,7 +96,7 @@ export default async function TemplatesPage() {
               <ClassicTemplate
                 config={config}
                 event={event}
-                greeting={invitationGreeting(realGroup?.customSalutation, previewGuests)}
+                greeting={invitationGreeting(realGroup, previewGuests)}
                 calendar={null}
                 rsvpDeadline={effectiveDeadline(realGroup?.expiresAt, event.rsvpDeadline)}
                 rsvp={

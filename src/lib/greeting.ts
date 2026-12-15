@@ -2,17 +2,21 @@
  * Формування звертань до гостей українською.
  *
  * Ім'я для звертання — РІВНО те, що організатор ввів у полі «Кличний відмінок»
- * (vocativeName) у таблиці гостей. У БД нічого автоматично не записується;
- * лише якщо поле порожнє, під час показу використовується підказка suggestVocative().
+ * (vocativeName). У БД нічого автоматично не записується; лише якщо поле порожнє,
+ * під час показу використовується підказка suggestVocative().
  *
- *  1 гість, «ти»:  "Дорога Олено!" / "Дорогий Тарасе!"   (стать не вказано → "Привіт, Олено!")
- *  1 гість, «Ви»:  "Шановна Олено!" / "Шановний Тарасе!" (стать не вказано → "Вітаємо, Олено!")
- *  2 гості:        "Дорогі Олено та Тарасе!"
- *  3+ гості:       "Дорогі Олено, Тарасе та Марто!"
- *  Власне звертання запрошення (customSalutation) має пріоритет над усім цим.
+ * Вступне слово (InvitationGroup.salutationPrefix) обирає організатор зі списку,
+ * що залежить від кількості гостей і статі:
+ *   1 чоловік: Дорогий / Шановний / Любий
+ *   1 жінка:   Дорога / Шановна / Люба
+ *   2+ гості:  Дорогі / Шановні / Любі
+ * Без вибору — «Дорогий / Дорога / Дорогі».
+ *
+ *  "Люба Олено!"  ·  "Шановні Олено та Тарасе!"  ·  "Дорогі Олено, Тарасе та Марто!"
+ *  Власне звертання (customSalutation) має пріоритет над усім цим.
  */
 
-export type GreetingGender = "MALE" | "FEMALE" | "UNSPECIFIED";
+export type GreetingGender = "MALE" | "FEMALE";
 export type GreetingFormality = "TY" | "VY";
 
 /** Кому адресовано текст запрошення: одному на «ти», одному на «Ви» або кільком. */
@@ -25,9 +29,52 @@ export type GreetingGuest = {
   formality?: GreetingFormality | null;
 };
 
+/** Варіанти вступного слова: тон → форма для чоловіка, жінки, кількох гостей. */
+export const SALUTATION_TONES = {
+  DEAR: { MALE: "Дорогий", FEMALE: "Дорога", PLURAL: "Дорогі" },
+  RESPECTED: { MALE: "Шановний", FEMALE: "Шановна", PLURAL: "Шановні" },
+  BELOVED: { MALE: "Любий", FEMALE: "Люба", PLURAL: "Любі" },
+} as const;
+
+export type SalutationTone = keyof typeof SALUTATION_TONES;
+type Form = "MALE" | "FEMALE" | "PLURAL";
+
+/** Усі допустимі вступні слова (для валідації на сервері). */
+export const ALL_SALUTATION_PREFIXES: string[] = Object.values(SALUTATION_TONES).flatMap((t) => Object.values(t));
+
+/** Граматична форма для складу гостей: один чоловік, одна жінка чи кілька. */
+function formFor(guests: Pick<GreetingGuest, "gender">[]): Form {
+  if (guests.length !== 1) return "PLURAL";
+  return guests[0].gender === "MALE" ? "MALE" : "FEMALE";
+}
+
+/** Тон, до якого належить слово ("Шановна" → RESPECTED); невідоме → null. */
+export function toneOf(prefix: string | null | undefined): SalutationTone | null {
+  if (!prefix) return null;
+  for (const [tone, forms] of Object.entries(SALUTATION_TONES)) {
+    if (Object.values(forms).includes(prefix as never)) return tone as SalutationTone;
+  }
+  return null;
+}
+
+/** Варіанти для випадаючого списку «Звертання» — під кількість і стать гостей. */
+export function salutationOptions(guests: Pick<GreetingGuest, "gender">[]): string[] {
+  const form = formFor(guests);
+  return Object.values(SALUTATION_TONES).map((t) => t[form]);
+}
+
+/**
+ * Вступне слово для складу гостей. Збережене слово узгоджується з актуальним складом
+ * (якщо в групу додали гостя чи змінили стать: "Шановна" → "Шановні"/"Шановний").
+ * Без вибору — "Дорогий / Дорога / Дорогі".
+ */
+export function resolvePrefix(prefix: string | null | undefined, guests: Pick<GreetingGuest, "gender">[]) {
+  return SALUTATION_TONES[toneOf(prefix) ?? "DEAR"][formFor(guests)];
+}
+
 /** Ім'я для звертання: введений вручну кличний відмінок; якщо порожній — автопідказка. */
 export function addressName(guest: GreetingGuest) {
-  return guest.vocativeName?.trim() || suggestVocative(guest.firstName, guest.gender ?? "UNSPECIFIED");
+  return guest.vocativeName?.trim() || suggestVocative(guest.firstName, guest.gender ?? undefined);
 }
 
 /** "А", "А та Б", "А, Б та В" */
@@ -41,30 +88,19 @@ export function audienceFor(guests: Pick<GreetingGuest, "formality">[]): Audienc
   return guests[0].formality === "TY" ? "informal" : "formal";
 }
 
-export function salutationFor(gender: GreetingGender | null | undefined, formality: GreetingFormality | null | undefined = "VY") {
-  const informal = formality === "TY";
-  if (gender === "MALE") return informal ? "Дорогий" : "Шановний";
-  if (gender === "FEMALE") return informal ? "Дорога" : "Шановна";
-  return null;
-}
-
-export function formatGreeting(guests: GreetingGuest[]) {
+/** "[Вступне слово] [імена в кличному відмінку]!" */
+export function formatGreeting(guests: GreetingGuest[], prefix?: string | null) {
   const names = guests.map(addressName).filter(Boolean);
   if (names.length === 0) return "Дорогі гості!";
-
-  if (names.length === 1) {
-    const { gender, formality } = guests[0];
-    const salutation = salutationFor(gender, formality);
-    if (salutation) return `${salutation} ${names[0]}!`;
-    return formality === "TY" ? `Привіт, ${names[0]}!` : `Вітаємо, ${names[0]}!`;
-  }
-
-  return `Дорогі ${joinUkrainian(names)}!`;
+  return `${resolvePrefix(prefix, guests)} ${joinUkrainian(names)}!`;
 }
 
-/** Привітання запрошення: власне звертання (якщо задане) або згенероване з імен гостей. */
-export function invitationGreeting(customSalutation: string | null | undefined, guests: GreetingGuest[]) {
-  return customSalutation?.trim() || formatGreeting(guests);
+/** Привітання запрошення: власне звертання (якщо задане) або вступне слово + імена. */
+export function invitationGreeting(
+  group: { customSalutation?: string | null; salutationPrefix?: string | null } | null | undefined,
+  guests: GreetingGuest[],
+) {
+  return group?.customSalutation?.trim() || formatGreeting(guests, group?.salutationPrefix);
 }
 
 // ───────────── Підказка кличного відмінка ─────────────
@@ -82,7 +118,7 @@ function matchCase(source: string, result: string) {
  * Використовується лише під час показу, коли поле «Кличний відмінок» порожнє,
  * і як підказка-плейсхолдер у таблиці. У БД не записується.
  */
-export function suggestVocative(firstName: string, gender: GreetingGender = "UNSPECIFIED") {
+export function suggestVocative(firstName: string, gender?: GreetingGender) {
   const name = firstName.trim();
   if (name.length < 2 || /\s|-/.test(name) || !/^[\p{Script=Cyrillic}'ʼ’]+$/u.test(name)) return name;
 

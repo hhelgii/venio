@@ -23,11 +23,40 @@ import { useGuests } from "./guests-context";
 
 const control = "h-11 text-base sm:h-9 sm:text-sm";
 
+/** Вибір статі без значення за замовчуванням — організатор обирає явно (від статі залежить звертання). */
+function GenderPicker({
+  id,
+  value,
+  onChange,
+  invalid,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  invalid?: boolean;
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger id={id} aria-invalid={invalid || undefined} className={`${control} w-full`}>
+        <SelectValue placeholder="Оберіть">{GENDER_LABELS[value as keyof typeof GENDER_LABELS]}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {Object.entries(GENDER_LABELS).map(([key, label]) => (
+          <SelectItem key={key} value={key}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 /** Швидке додавання одного гостя; фокус повертається в поле імені для серії додавань. */
 export function AddGuestForm() {
   const { eventId } = useGuests();
   const [pending, startTransition] = useTransition();
-  const [gender, setGender] = useState("UNSPECIFIED");
+  const [gender, setGender] = useState("");
+  const [genderMissing, setGenderMissing] = useState(false);
   const [formality, setFormality] = useState("VY");
   const firstNameRef = useRef<HTMLInputElement>(null);
 
@@ -38,6 +67,11 @@ export function AddGuestForm() {
     const firstName = String(data.get("firstName") ?? "").trim();
     if (!firstName) {
       firstNameRef.current?.focus();
+      return;
+    }
+    if (!gender) {
+      setGenderMissing(true);
+      toast.error("Оберіть стать гостя");
       return;
     }
     startTransition(async () => {
@@ -51,7 +85,7 @@ export function AddGuestForm() {
       if (result.ok) {
         toast.success(result.message);
         form.reset();
-        setGender("UNSPECIFIED");
+        setGender("");
         setFormality("VY");
         firstNameRef.current?.focus();
       } else {
@@ -86,18 +120,15 @@ export function AddGuestForm() {
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="new-gender">Стать</Label>
-        <Select value={gender} onValueChange={setGender}>
-          <SelectTrigger id="new-gender" className={`${control} w-full`}>
-            <SelectValue>{GENDER_LABELS[gender as keyof typeof GENDER_LABELS]}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(GENDER_LABELS).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <GenderPicker
+          id="new-gender"
+          value={gender}
+          invalid={genderMissing}
+          onChange={(v) => {
+            setGender(v);
+            setGenderMissing(false);
+          }}
+        />
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="new-formality">Звертання</Label>
@@ -126,15 +157,17 @@ export function BulkAddDialog() {
   const { eventId } = useGuests();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+  const [gender, setGender] = useState("");
   const [pending, startTransition] = useTransition();
   const count = text.split(/\r?\n/).filter((l) => l.trim()).length;
 
   function submit() {
     startTransition(async () => {
-      const result = await addGuestsBulk(eventId, text);
+      const result = await addGuestsBulk(eventId, text, gender);
       if (result.ok) {
         toast.success(result.message);
         setText("");
+        setGender("");
         setOpen(false);
       } else {
         toast.error(result.error);
@@ -154,7 +187,7 @@ export function BulkAddDialog() {
         <DialogHeader>
           <DialogTitle>Додати гостей списком</DialogTitle>
           <DialogDescription>
-            Один гість на рядок: «Ім&apos;я Прізвище». Кличний відмінок, стать і форму звертання вкажіть потім у таблиці.
+            Один гість на рядок: «Ім&apos;я Прізвище». Стать обирається для всього списку — за потреби змініть її окремим гостям у таблиці. Кличний відмінок і форму звертання вкажіть у таблиці.
           </DialogDescription>
         </DialogHeader>
         <Textarea
@@ -165,8 +198,12 @@ export function BulkAddDialog() {
           className="text-base sm:text-sm"
           aria-label="Список гостей"
         />
+        <div className="grid gap-1.5 sm:max-w-48">
+          <Label htmlFor="bulk-gender">Стать гостів у списку</Label>
+          <GenderPicker id="bulk-gender" value={gender} onChange={setGender} />
+        </div>
         <DialogFooter>
-          <Button onClick={submit} disabled={pending || count === 0} className="h-11 w-full sm:h-9 sm:w-auto">
+          <Button onClick={submit} disabled={pending || count === 0 || !gender} className="h-11 w-full sm:h-9 sm:w-auto">
             {pending ? <Loader2 className="animate-spin" /> : null}
             Додати {count > 0 ? `(${count})` : ""}
           </Button>

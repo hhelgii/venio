@@ -6,11 +6,10 @@ export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
   DECLINED: "Не буде",
 };
 
-/** Стать визначає форму звертання: Дорога/Шановна чи Дорогий/Шановний. */
+/** Стать визначає форму звертання: Дорогий / Шановний / Любий чи Дорога / Шановна / Люба. */
 export const GENDER_LABELS: Record<Gender, string> = {
-  FEMALE: "Жінка",
-  MALE: "Чоловік",
-  UNSPECIFIED: "Не вказано",
+  MALE: "Чоловіча",
+  FEMALE: "Жіноча",
 };
 
 /** Форма звертання — діє для запрошень на одного гостя. */
@@ -34,6 +33,7 @@ export type GuestRow = {
   group: {
     id: string;
     slug: string;
+    salutationPrefix: string | null;
     customSalutation: string | null;
     /** Власний дедлайн запрошення (ISO) або null — тоді діє дедлайн події */
     expiresAt: string | null;

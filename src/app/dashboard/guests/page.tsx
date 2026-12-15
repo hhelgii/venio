@@ -39,6 +39,7 @@ export default async function GuestsPage() {
         select: {
           id: true,
           slug: true,
+          salutationPrefix: true,
           customSalutation: true,
           expiresAt: true,
           viewedAt: true,

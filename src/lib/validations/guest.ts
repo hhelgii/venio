@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ALL_SALUTATION_PREFIXES } from "@/lib/greeting";
 
 const optionalName = z
   .string()
@@ -6,7 +7,7 @@ const optionalName = z
   .max(80, "Максимум 80 символів")
   .transform((v) => (v === "" ? null : v));
 
-export const genderSchema = z.enum(["MALE", "FEMALE", "UNSPECIFIED"]);
+export const genderSchema = z.enum(["MALE", "FEMALE"], "Оберіть стать гостя");
 export const formalitySchema = z.enum(["TY", "VY"]);
 export const attendanceSchema = z.enum(["PENDING", "CONFIRMED", "DECLINED"]);
 
@@ -48,9 +49,19 @@ export const localDateTimeSchema = z
   .trim()
   .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), "Некоректна дата");
 
+/** Вступне слово зі списку ("Дорогий", "Шановні"…); "" → за замовчуванням. */
+export const salutationPrefixSchema = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || ALL_SALUTATION_PREFIXES.includes(v), "Оберіть звертання зі списку")
+  .transform((v) => (v === "" ? null : v));
+
 export const invitationSettingsSchema = z.object({
+  salutationPrefix: salutationPrefixSchema,
   customSalutation: customSalutationSchema,
   expiresAt: localDateTimeSchema,
+  /** Форма звертання для запрошення на одного гостя (зберігається в гостя) */
+  formality: formalitySchema.optional(),
 });
 
 export type InvitationSettingsInput = z.input<typeof invitationSettingsSchema>;

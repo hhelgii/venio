@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { localInputToDate } from "@/lib/dates";
+import { salutationOptions, type GreetingGender } from "@/lib/greeting";
 import type { EditableGuestField } from "@/lib/guests";
 import { PermissionError, requireEventMember } from "@/lib/permissions";
 import { generateInvitationSlug } from "@/lib/slug";
 import {
+  genderSchema,
   guestFieldSchemas,
   invitationSettingsSchema,
   newGuestSchema,
@@ -61,9 +63,15 @@ export async function addGuest(
   return { ok: true, message: `${firstName} додано до списку` };
 }
 
-/** Масове додавання: один гість на рядок у форматі "Ім'я Прізвище". Кличний відмінок не заповнюється. */
-export async function addGuestsBulk(eventId: string, text: string): Promise<ActionResult> {
+/**
+ * Масове додавання: один гість на рядок у форматі "Ім'я Прізвище".
+ * Стать обирається явно (одна для всього списку, далі — правка в таблиці); кличний відмінок не заповнюється.
+ */
+export async function addGuestsBulk(eventId: string, text: string, gender: string): Promise<ActionResult> {
   if (!(await canManage(eventId))) return forbidden;
+
+  const parsedGender = genderSchema.safeParse(gender);
+  if (!parsedGender.success) return { ok: false, error: "Оберіть стать гостей" };
 
   const lines = text
     .split(/\r?\n/)
@@ -83,6 +91,7 @@ export async function addGuestsBulk(eventId: string, text: string): Promise<Acti
       eventId,
       firstName,
       lastName: rest.join(" ").slice(0, 80) || null,
+      gender: parsedGender.data,
     };
   });
 
@@ -135,10 +144,22 @@ async function deleteEmptyGroups(tx: Prisma.TransactionClient, groupIds: string[
   await tx.invitationGroup.deleteMany({ where: { id: { in: groupIds }, guests: { none: {} } } });
 }
 
-/** Налаштування запрошення → дані для БД (дата — у часовому поясі події). */
-async function parseInvitationSettings(eventId: string, input: InvitationSettingsInput) {
+/**
+ * Налаштування запрошення → дані для БД (дата — у часовому поясі події).
+ * Вступне слово має відповідати складу гостей: "Шановна" — лише для однієї жінки тощо.
+ */
+async function parseInvitationSettings(
+  eventId: string,
+  input: InvitationSettingsInput,
+  guests: { gender: GreetingGender }[],
+) {
   const parsed = invitationSettingsSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Некоректні дані" } as const;
+
+  const { salutationPrefix, customSalutation, formality } = parsed.data;
+  if (salutationPrefix && !salutationOptions(guests).includes(salutationPrefix)) {
+    return { ok: false, error: "Звертання не відповідає кількості чи статі гостей" } as const;
+  }
 
   let expiresAt: Date | null = null;
   if (parsed.data.expiresAt) {
@@ -146,7 +167,12 @@ async function parseInvitationSettings(eventId: string, input: InvitationSetting
     expiresAt = localInputToDate(parsed.data.expiresAt, event.timezone);
     if (!expiresAt) return { ok: false, error: "Некоректна дата" } as const;
   }
-  return { ok: true, data: { customSalutation: parsed.data.customSalutation, expiresAt } } as const;
+  return {
+    ok: true,
+    data: { salutationPrefix, customSalutation, expiresAt },
+    // «ти»/«Ви» — властивість гостя; змінюємо лише для запрошення на одного
+    formality: guests.length === 1 ? formality : undefined,
+  } as const;
 }
 
 export type CreateInvitationResult = ActionResult<{ slug: string }> & { conflict?: boolean };
@@ -162,17 +188,23 @@ export async function createInvitation(
   if (uniqueIds.length === 0) return { ok: false, error: "Оберіть хоча б одного гостя" };
   if (uniqueIds.length > 30) return { ok: false, error: "В одному запрошенні може бути до 30 гостей" };
 
-  const settings = await parseInvitationSettings(eventId, {
-    customSalutation: options.customSalutation ?? "",
-    expiresAt: options.expiresAt ?? "",
-  });
-  if (!settings.ok) return { ok: false, error: settings.error };
-
   const guests = await prisma.guest.findMany({
     where: { id: { in: uniqueIds }, eventId },
-    select: { id: true, invitationGroupId: true },
+    select: { id: true, invitationGroupId: true, gender: true },
   });
   if (guests.length !== uniqueIds.length) return { ok: false, error: "Деяких гостей не знайдено" };
+
+  const settings = await parseInvitationSettings(
+    eventId,
+    {
+      salutationPrefix: options.salutationPrefix ?? "",
+      customSalutation: options.customSalutation ?? "",
+      expiresAt: options.expiresAt ?? "",
+      formality: options.formality,
+    },
+    guests,
+  );
+  if (!settings.ok) return { ok: false, error: settings.error };
 
   const previousGroupIds = [
     ...new Set(guests.map((g) => g.invitationGroupId).filter((id): id is string => Boolean(id))),
@@ -195,7 +227,7 @@ export async function createInvitation(
         });
         await tx.guest.updateMany({
           where: { id: { in: uniqueIds }, eventId },
-          data: { invitationGroupId: group.id },
+          data: { invitationGroupId: group.id, ...(settings.formality && { formality: settings.formality }) },
         });
         await deleteEmptyGroups(tx, previousGroupIds);
       });
@@ -210,19 +242,28 @@ export async function createInvitation(
   return { ok: false, error: "Не вдалося створити запрошення. Спробуйте ще раз." };
 }
 
-/** Змінити власне звертання та/або термін відповіді наявного запрошення. */
+/** Змінити звертання (вступне слово / власний текст, «ти»/«Ви») та/або термін відповіді наявного запрошення. */
 export async function updateInvitationSettings(
   groupId: string,
   input: InvitationSettingsInput,
 ): Promise<ActionResult> {
-  const group = await prisma.invitationGroup.findUnique({ where: { id: groupId }, select: { eventId: true } });
+  const group = await prisma.invitationGroup.findUnique({
+    where: { id: groupId },
+    select: { eventId: true, guests: { select: { gender: true } } },
+  });
   if (!group) return { ok: false, error: "Запрошення не знайдено" };
   if (!(await canManage(group.eventId))) return forbidden;
 
-  const settings = await parseInvitationSettings(group.eventId, input);
+  const settings = await parseInvitationSettings(group.eventId, input, group.guests);
   if (!settings.ok) return { ok: false, error: settings.error };
 
-  await prisma.invitationGroup.update({ where: { id: groupId }, data: settings.data });
+  await prisma.invitationGroup.update({
+    where: { id: groupId },
+    data: {
+      ...settings.data,
+      ...(settings.formality && { guests: { updateMany: { where: {}, data: { formality: settings.formality } } } }),
+    },
+  });
   revalidateGuests();
   return { ok: true, message: "Запрошення оновлено" };
 }

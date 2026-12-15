@@ -69,6 +69,7 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
       id: true,
       respondedAt: true,
       expiresAt: true,
+      salutationPrefix: true,
       customSalutation: true,
       eventId: true,
       event: {
@@ -150,7 +151,7 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
         to: recipients,
         ...rsvpNotificationEmail({
           eventTitle: group.event.title,
-          greeting: invitationGreeting(group.customSalutation, group.guests),
+          greeting: invitationGreeting(group, group.guests),
           guests: group.guests.map((g) => {
             const answer = byId.get(g.id)!;
             return {

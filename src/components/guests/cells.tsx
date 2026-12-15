@@ -166,7 +166,7 @@ export function GenderSelect({ guest, className }: { guest: GuestRow; className?
   const { updateField } = useGuests();
   return (
     <Select value={guest.gender} onValueChange={(v) => updateField(guest.id, "gender", v)}>
-      <SelectTrigger aria-label="Стать (Дорогий/Дорога, Шановний/Шановна)" className={cn(control, "w-full", className)}>
+      <SelectTrigger aria-label="Стать" className={cn(control, "w-full", className)}>
         <SelectValue>{GENDER_LABELS[guest.gender]}</SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -250,7 +250,7 @@ export function InvitationStatusBadge({ status }: { status: InvitationStatus }) 
 }
 
 export function InvitationCell({ guest }: { guest: GuestRow }) {
-  const { copyInvitationLink, dissolve, greetings, autoGreetings } = useGuests();
+  const { copyInvitationLink, dissolve, greetings, guests } = useGuests();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const status = getInvitationStatus(guest.group);
@@ -309,7 +309,7 @@ export function InvitationCell({ guest }: { guest: GuestRow }) {
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         group={group}
-        autoGreeting={autoGreetings.get(group.id) ?? ""}
+        members={guests.filter((g) => g.group?.id === group.id)}
       />
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>

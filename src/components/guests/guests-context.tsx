@@ -2,7 +2,7 @@
 
 import { createContext, use, useEffect, useMemo, useOptimistic, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
-import { formatGreeting } from "@/lib/greeting";
+import { invitationGreeting } from "@/lib/greeting";
 import type { EditableGuestField, GuestRow } from "@/lib/guests";
 import { invitationPath } from "@/lib/invitations";
 import { deleteGuests, dissolveInvitation, updateGuestField } from "@/server/actions/guests";
@@ -39,8 +39,6 @@ type GuestsContextValue = {
   guests: GuestRow[];
   /** groupId → привітання в шапці ("Дорогі Олено та Тарасе!" або власне звертання) */
   greetings: Map<string, string>;
-  /** groupId → привітання, згенероване з імен (без власного звертання) */
-  autoGreetings: Map<string, string>;
   pending: boolean;
   updateField: (id: string, field: EditableGuestField, value: unknown) => void;
   removeGuests: (ids: string[]) => Promise<boolean>;
@@ -85,19 +83,15 @@ export function GuestsProvider({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [pending]);
 
-  const { greetings, autoGreetings } = useMemo(() => {
-    const byGroup = new Map<string, { custom: string | null; members: GuestRow[] }>();
+  const greetings = useMemo(() => {
+    const byGroup = new Map<string, { group: NonNullable<GuestRow["group"]>; members: GuestRow[] }>();
     for (const guest of guests) {
       if (!guest.group) continue;
-      const entry = byGroup.get(guest.group.id) ?? { custom: guest.group.customSalutation, members: [] };
+      const entry = byGroup.get(guest.group.id) ?? { group: guest.group, members: [] };
       entry.members.push(guest);
       byGroup.set(guest.group.id, entry);
     }
-    const auto = new Map([...byGroup].map(([id, { members }]) => [id, formatGreeting(members)]));
-    const final = new Map(
-      [...byGroup].map(([id, { custom }]) => [id, custom?.trim() || auto.get(id)!]),
-    );
-    return { greetings: final, autoGreetings: auto };
+    return new Map([...byGroup].map(([id, { group, members }]) => [id, invitationGreeting(group, members)]));
   }, [guests]);
 
   const value: GuestsContextValue = {
@@ -105,7 +99,6 @@ export function GuestsProvider({
     event: eventSettings,
     guests,
     greetings,
-    autoGreetings,
     pending,
     updateField(id, field, fieldValue) {
       startTransition(async () => {
