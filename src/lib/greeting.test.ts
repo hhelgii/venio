@@ -76,6 +76,37 @@ describe("formatGreeting", () => {
   });
 });
 
+describe("addressName — пріоритет ручного вводу над автоматикою", () => {
+  it("1) заповнений вручну кличний відмінок — завжди як є, навіть якщо автоматика дала б інше", () => {
+    expect(addressName({ firstName: "Олена", vocativeName: "Оленко", gender: "FEMALE" })).toBe("Оленко");
+    expect(addressName({ firstName: "Тарас", vocativeName: "тарасе", gender: "MALE" })).toBe("тарасе");
+    expect(addressName({ firstName: "John", vocativeName: "Джоне", gender: "MALE" })).toBe("Джоне");
+  });
+
+  it("2) порожній (null / '' / пробіли) — автоматичний кличний відмінок від імені", () => {
+    expect(addressName({ firstName: "Олена", vocativeName: null, gender: "FEMALE" })).toBe("Олено");
+    expect(addressName({ firstName: "Андрій", vocativeName: "", gender: "MALE" })).toBe("Андрію");
+    expect(addressName({ firstName: "Петро", vocativeName: "   ", gender: "MALE" })).toBe("Петре");
+  });
+
+  it("2) стать враховується: жіночі імена на приголосний не відмінюються", () => {
+    expect(addressName({ firstName: "Ірен", vocativeName: null, gender: "FEMALE" })).toBe("Ірен");
+    expect(addressName({ firstName: "Ігор", vocativeName: null, gender: "MALE" })).toBe("Ігоре");
+  });
+
+  it("3) автоматика не може визначити форму — ім'я без змін", () => {
+    expect(addressName({ firstName: "John", vocativeName: null, gender: "MALE" })).toBe("John");
+    expect(addressName({ firstName: "Анна-Марія", vocativeName: null, gender: "FEMALE" })).toBe("Анна-Марія");
+    expect(addressName({ firstName: "Я", vocativeName: null })).toBe("Я");
+  });
+
+  it("привітання використовує той самий фолбек", () => {
+    expect(formatGreeting([{ firstName: "Олена", gender: "FEMALE" }, { firstName: "Андрій", vocativeName: "Андрійку", gender: "MALE" }], "Любі")).toBe(
+      "Любі Олено та Андрійку!",
+    );
+  });
+});
+
 describe("invitationGreeting", () => {
   it("власне звертання має пріоритет і виводиться без змін", () => {
     expect(invitationGreeting({ customSalutation: "Дорога родино Коваленків!", salutationPrefix: "Шановні" }, [olena, taras])).toBe(

@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { suggestVocative, type GreetingGender } from "@/lib/greeting";
 import { FORMALITY_LABELS, GENDER_LABELS } from "@/lib/guests";
 import { addGuest, addGuestsBulk } from "@/server/actions/guests";
 import { useGuests } from "./guests-context";
@@ -58,7 +59,12 @@ export function AddGuestForm() {
   const [gender, setGender] = useState("");
   const [genderMissing, setGenderMissing] = useState(false);
   const [formality, setFormality] = useState("VY");
+  // Ім'я відстежуємо лише для підказки: автоматичний кличний відмінок як placeholder
+  const [firstNameDraft, setFirstNameDraft] = useState("");
   const firstNameRef = useRef<HTMLInputElement>(null);
+  const vocativeHint = firstNameDraft.trim()
+    ? `${suggestVocative(firstNameDraft, (gender || undefined) as GreetingGender | undefined)} · авто`
+    : "Олено (необов'язково)";
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,6 +92,7 @@ export function AddGuestForm() {
         toast.success(result.message);
         form.reset();
         setGender("");
+        setFirstNameDraft("");
         setFormality("VY");
         firstNameRef.current?.focus();
       } else {
@@ -101,7 +108,16 @@ export function AddGuestForm() {
     >
       <div className="col-span-2 grid gap-1.5 sm:col-span-1">
         <Label htmlFor="new-firstName">Ім&apos;я</Label>
-        <Input ref={firstNameRef} id="new-firstName" name="firstName" placeholder="Олена" maxLength={80} autoComplete="off" className={control} />
+        <Input
+          ref={firstNameRef}
+          id="new-firstName"
+          name="firstName"
+          placeholder="Олена"
+          maxLength={80}
+          autoComplete="off"
+          onChange={(e) => setFirstNameDraft(e.target.value)}
+          className={control}
+        />
       </div>
       <div className="col-span-2 grid gap-1.5 sm:col-span-1">
         <Label htmlFor="new-lastName">Прізвище</Label>
@@ -112,11 +128,15 @@ export function AddGuestForm() {
         <Input
           id="new-vocativeName"
           name="vocativeName"
-          placeholder="Олено (необов'язково)"
+          placeholder={vocativeHint}
+          aria-describedby="new-vocativeName-hint"
           maxLength={80}
           autoComplete="off"
           className={control}
         />
+        <span id="new-vocativeName-hint" className="sr-only">
+          Необов&apos;язково. Якщо залишити порожнім, у привітанні буде автоматична форма.
+        </span>
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="new-gender">Стать</Label>
@@ -187,7 +207,7 @@ export function BulkAddDialog() {
         <DialogHeader>
           <DialogTitle>Додати гостей списком</DialogTitle>
           <DialogDescription>
-            Один гість на рядок: «Ім&apos;я Прізвище». Стать обирається для всього списку — за потреби змініть її окремим гостям у таблиці. Кличний відмінок і форму звертання вкажіть у таблиці.
+            Один гість на рядок: «Ім&apos;я Прізвище». Стать обирається для всього списку — за потреби змініть її окремим гостям у таблиці. Кличний відмінок підставиться автоматично — за потреби впишіть свій у таблиці.
           </DialogDescription>
         </DialogHeader>
         <Textarea
