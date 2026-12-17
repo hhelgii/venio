@@ -22,7 +22,7 @@ export async function requireUser() {
 }
 
 /** Дозволяє лише внутрішні відносні шляхи як callbackUrl (захист від open redirect). */
-export function safeCallbackUrl(value: unknown, fallback = "/dashboard") {
+export function safeCallbackUrl(value: unknown, fallback = "/dashboard/events") {
   if (typeof value !== "string") return fallback;
   if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
   return value;

@@ -113,7 +113,7 @@ export function DateTimePicker({
   });
 
   const timeSelect =
-    "h-10 w-full min-w-0 appearance-none rounded-xl border border-hairline bg-canvas pr-7 pl-3 text-base lining-nums tabular-nums text-ink outline-none focus-visible:border-sage focus-visible:ring-2 focus-visible:ring-sage-light/60 sm:h-9 sm:text-sm";
+    "h-10 w-full min-w-0 appearance-none rounded-xl border border-sage/30 bg-canvas pr-7 pl-3 text-base lining-nums tabular-nums text-ink transition-colors outline-none focus-visible:border-rose sm:h-9 sm:text-sm";
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -125,7 +125,7 @@ export function DateTimePicker({
           data-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className={cn(
-            "flex h-11 w-full min-w-0 items-center gap-2.5 rounded-xl border border-hairline bg-canvas px-3 text-left text-base transition-colors outline-none hover:border-sage/60 focus-visible:border-sage focus-visible:ring-2 focus-visible:ring-sage-light/60 data-invalid:border-rose data-[state=open]:border-sage sm:h-9 sm:text-sm",
+            "flex h-11 w-full min-w-0 items-center gap-2.5 rounded-xl border border-sage/30 bg-canvas px-3 text-left text-base transition-colors outline-none focus-visible:border-rose data-invalid:border-rose data-[state=open]:border-rose sm:h-9 sm:text-sm",
             className
           )}
         >
@@ -171,9 +171,9 @@ export function DateTimePicker({
                 aria-pressed={isSelected}
                 aria-label={`${format(day, "d MMMM yyyy", { locale: uk })}${mark ? ` — ${mark}` : ""}`}
                 className={cn(
-                  "relative mx-auto flex size-9 items-center justify-center rounded-full text-[15px] lining-nums tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sage-light/60 disabled:cursor-not-allowed disabled:text-ink-faint/70 disabled:line-through disabled:decoration-ink-faint/50",
+                  "relative mx-auto flex size-9 items-center justify-center rounded-full text-[15px] lining-nums tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-rose/65 disabled:cursor-not-allowed disabled:text-ink-faint/70 disabled:line-through disabled:decoration-ink-faint/50",
                   outside ? "text-ink-faint" : "text-ink",
-                  !isSelected && !disabled && "hover:bg-sage-light/20",
+                  !isSelected && !disabled && "hover:bg-blush/45",
                   mark && !isSelected && "bg-rose/45",
                   isToday && !isSelected && "font-semibold text-sage-deep ring-1 ring-sage/50",
                   isSelected && "bg-sage font-semibold text-on-accent"

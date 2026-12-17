@@ -46,7 +46,7 @@ export async function recordInvitationView(slug: string): Promise<void> {
       data: { lastViewedAt: now, viewCount: { increment: 1 } },
     }),
   ]);
-  revalidatePath("/dashboard/guests");
+  revalidatePath("/dashboard", "layout");
 }
 
 export async function submitRsvp(slug: string, input: RsvpInput): Promise<ActionResult> {
@@ -111,7 +111,8 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
       attendance: answer.attendance,
       needsHotel: attending && questions.hotel.enabled ? answer.needsHotel : null,
       needsTransport: attending && questions.transport.enabled ? answer.needsTransport : null,
-      comment: questions.comment.enabled ? answer.comment : undefined,
+      // «Не зможу»: коментар не збирається — очищуємо (організатор може внести його вручну)
+      comment: questions.comment.enabled ? (attending ? answer.comment : null) : undefined,
     };
   });
 
@@ -138,8 +139,7 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
       },
     }),
   ]);
-  revalidatePath("/dashboard/guests");
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
   revalidatePath(`/invite/${slug}`);
 
   // Сповіщення організаторам — після відповіді гостю, щоб не затримувати UI
@@ -163,7 +163,7 @@ export async function submitRsvp(slug: string, input: RsvpInput): Promise<Action
             };
           }),
           isUpdate,
-          dashboardUrl: absoluteUrl("/dashboard/guests"),
+          dashboardUrl: absoluteUrl(`/dashboard/events/${group.eventId}`),
         }),
       });
     } catch (error) {

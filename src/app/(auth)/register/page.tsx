@@ -41,7 +41,7 @@ async function RegisterOptions({ searchParams }: Pick<PageProps<"/register">, "s
   const session = await getSession();
   if (session?.user) redirect(callbackUrl);
 
-  const loginHref = callbackUrl === "/dashboard" ? "/login" : `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+  const loginHref = callbackUrl === "/dashboard/events" ? "/login" : `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`;
 
   return (
     <div className="grid gap-5">

@@ -63,7 +63,7 @@ async function JoinContent({ params }: Pick<PageProps<"/join/[token]">, "params"
         text="Перейдіть до дашборду, щоб керувати подією."
         action={
           <Button asChild className="h-11 w-full">
-            <Link href={user ? "/dashboard" : "/login?callbackUrl=/dashboard"}>До дашборду</Link>
+            <Link href={user ? "/dashboard/events" : "/login?callbackUrl=/dashboard/events"}>До дашборду</Link>
           </Button>
         }
       />

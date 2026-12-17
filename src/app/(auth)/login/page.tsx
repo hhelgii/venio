@@ -41,7 +41,7 @@ async function LoginOptions({ searchParams }: Pick<PageProps<"/login">, "searchP
   const errorKey = typeof params.error === "string" ? params.error : undefined;
   const error = errorKey ? (ERROR_MESSAGES[errorKey] ?? "Не вдалося увійти. Спробуйте ще раз.") : null;
   const notice = params.reset === "1" ? "Пароль змінено. Увійдіть з новим паролем." : undefined;
-  const registerHref = callbackUrl === "/dashboard" ? "/register" : `/register?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+  const registerHref = callbackUrl === "/dashboard/events" ? "/register" : `/register?callbackUrl=${encodeURIComponent(callbackUrl)}`;
 
   return (
     <div className="grid gap-5">

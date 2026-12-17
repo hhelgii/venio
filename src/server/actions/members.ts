@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { coHostInviteEmail } from "@/emails/co-host-invite";
-import { setActiveEventCookie } from "@/lib/active-event";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { PermissionError, requireEventMember } from "@/lib/permissions";
@@ -113,7 +112,7 @@ export async function inviteCoHost(
     return { ok: false, error: "Не вдалося надіслати лист. Спробуйте пізніше." };
   }
 
-  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard", "layout");
   return { ok: true, message: `Запрошення надіслано на ${email}` };
 }
 
@@ -140,7 +139,7 @@ export async function resendInvite(inviteId: string): Promise<ActionResult> {
     return { ok: false, error: "Не вдалося надіслати лист. Спробуйте пізніше." };
   }
 
-  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard", "layout");
   return { ok: true, message: `Запрошення повторно надіслано на ${invite.email}` };
 }
 
@@ -150,7 +149,7 @@ export async function revokeInvite(inviteId: string): Promise<ActionResult> {
   if (!(await guard(invite.eventId))) return forbidden;
 
   await prisma.eventInvite.update({ where: { id: inviteId }, data: { status: "REVOKED" } });
-  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard", "layout");
   return { ok: true, message: "Запрошення скасовано" };
 }
 
@@ -165,7 +164,7 @@ export async function removeMember(memberId: string): Promise<ActionResult> {
   await prisma.eventMember.delete({ where: { id: memberId } });
   revalidatePath("/dashboard", "layout");
 
-  if (member.userId === access.user.id) redirect("/dashboard");
+  if (member.userId === access.user.id) redirect("/dashboard/events");
   return { ok: true, message: "Співорганізатора видалено" };
 }
 
@@ -203,7 +202,6 @@ export async function acceptInvite(token: string): Promise<ActionResult> {
     ]);
   }
 
-  await setActiveEventCookie(invite.eventId);
   revalidatePath("/dashboard", "layout");
-  redirect("/dashboard");
+  redirect(`/dashboard/events/${invite.eventId}`);
 }

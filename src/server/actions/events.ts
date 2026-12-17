@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { setActiveEventCookie } from "@/lib/active-event";
 import { PermissionError, requireEventMember } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import { eventFormSchema } from "@/lib/validations/event";
@@ -15,6 +14,7 @@ function readEventForm(formData: FormData) {
   return eventFormSchema.safeParse({
     title: get("title"),
     type: get("type"),
+    templateKey: get("templateKey"),
     description: get("description"),
     timezone: get("timezone"),
     startsAt: get("startsAt"),
@@ -48,9 +48,8 @@ export async function createEvent(_prev: ActionResult, formData: FormData): Prom
     select: { id: true },
   });
 
-  await setActiveEventCookie(event.id);
   revalidatePath("/dashboard", "layout");
-  redirect("/dashboard");
+  redirect(`/dashboard/events/${event.id}`);
 }
 
 export async function updateEvent(
@@ -73,14 +72,27 @@ export async function updateEvent(
   return { ok: true, message: "Зміни збережено" };
 }
 
-export async function switchEvent(eventId: string): Promise<ActionResult> {
+/**
+ * Незворотне видалення події. Гості, групи запрошень, RSVP-відповіді, організатори
+ * та запрошення співорганізаторів видаляються каскадно (onDelete: Cascade у схемі).
+ * Підтвердження — точна назва події, введена користувачем.
+ */
+export async function deleteEvent(eventId: string, confirmTitle: string): Promise<ActionResult> {
   try {
-    await requireEventMember(eventId, ["OWNER", "CO_HOST", "VIEWER"]);
+    await requireEventMember(eventId);
   } catch (error) {
-    if (error instanceof PermissionError) return { ok: false, error: "Подію не знайдено" };
+    if (error instanceof PermissionError) return { ok: false, error: "Недостатньо прав, щоб видалити цю подію" };
     throw error;
   }
-  await setActiveEventCookie(eventId);
+
+  const event = await prisma.event.findUnique({ where: { id: eventId }, select: { title: true } });
+  if (!event) return { ok: false, error: "Подію не знайдено" };
+  if (confirmTitle.trim() !== event.title.trim()) {
+    return { ok: false, error: "Назва не збігається — подію не видалено" };
+  }
+
+  await prisma.event.delete({ where: { id: eventId } });
+
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }

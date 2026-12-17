@@ -1,20 +1,18 @@
-import { LayoutDashboard, Palette, Settings, Users, type LucideIcon } from "lucide-react";
+import { CalendarHeart, Palette, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   title: string;
   href: string;
   icon: LucideIcon;
-  /** Сервісний пункт: на desktop — кругла кнопка внизу сайдбара, а не вкладка */
-  service?: boolean;
 };
 
+/** Лише два розділи; гості й налаштування живуть усередині сторінки конкретної події. */
 export const dashboardNav: NavItem[] = [
-  { title: "Огляд", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Гості", href: "/dashboard/guests", icon: Users },
+  { title: "Події", href: "/dashboard/events", icon: CalendarHeart },
   { title: "Шаблони", href: "/dashboard/templates", icon: Palette },
-  { title: "Налаштування", href: "/dashboard/settings", icon: Settings, service: true },
 ];
 
+/** «Події» активні і на списку, і на /dashboard/events/new, /dashboard/events/[eventId]/… */
 export function isNavActive(href: string, pathname: string) {
-  return href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+  return pathname === href || pathname.startsWith(`${href}/`);
 }

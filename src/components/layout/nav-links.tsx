@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
@@ -12,28 +13,41 @@ import { dashboardNav, isNavActive } from "./nav-config";
  * «врізається» в контент завдяки увігнутим кутам `.sidebar-item-active` (globals.css).
  */
 export function SidebarNav() {
-  const pathname = usePathname();
+  // usePathname — runtime-дані на динамічних маршрутах (/dashboard/events/[eventId]),
+  // тому живе меню стрімиться, а в статичній оболонці — те саме меню без активної вкладки.
+  return (
+    <Suspense fallback={<SidebarNavView pathname="" />}>
+      <SidebarNavLive />
+    </Suspense>
+  );
+}
+
+function SidebarNavLive() {
+  return <SidebarNavView pathname={usePathname()} />;
+}
+
+function SidebarNavView({ pathname }: { pathname: string }) {
   return (
     <nav className="grid gap-5" aria-label="Навігація дашборду">
-      {dashboardNav
-        .filter((item) => !item.service)
-        .map(({ title, href, icon: Icon }) => {
-          const active = isNavActive(href, pathname);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "ml-2.5 flex flex-col items-center gap-1.5 rounded-l-2xl px-1 py-3 text-[10px] font-medium tracking-[0.08em] uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sage-light/60",
-                active ? "sidebar-item-active" : "text-ink-muted hover:bg-sage-light/20 hover:text-sage-deep",
-              )}
-            >
-              <Icon className="size-5" strokeWidth={1.5} />
-              {title}
-            </Link>
-          );
-        })}
+      {dashboardNav.map(({ title, href, icon: Icon }) => {
+        const active = isNavActive(href, pathname);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "ml-2.5 flex flex-col items-center gap-1.5 rounded-l-2xl px-1 py-3 text-[10px] font-medium tracking-[0.08em] uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sage-light/60",
+              active
+                ? "sidebar-item-active"
+                : "text-ink-muted hover:bg-sage-light/20 hover:text-sage-deep",
+            )}
+          >
+            <Icon className="size-5" strokeWidth={1.5} />
+            {title}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -41,30 +55,17 @@ export function SidebarNav() {
 const roundButton =
   "flex size-9 items-center justify-center rounded-full border border-hairline bg-sage-light/15 text-sage-deep transition-colors outline-none hover:bg-blush/40 focus-visible:ring-2 focus-visible:ring-sage-light/60";
 
-/** Круглі сервісні кнопки внизу сайдбара: налаштування події та вихід. */
+/** Кругла сервісна кнопка внизу сайдбара: вихід з акаунта. */
 export function SidebarService() {
-  const pathname = usePathname();
   return (
     <div className="flex flex-col items-center gap-3">
-      {dashboardNav
-        .filter((item) => item.service)
-        .map(({ title, href, icon: Icon }) => {
-          const active = isNavActive(href, pathname);
-          return (
-            <Link
-              key={href}
-              href={href}
-              title={title}
-              aria-label={title}
-              aria-current={active ? "page" : undefined}
-              className={cn(roundButton, active && "border-sage bg-sage text-on-accent hover:bg-sage/90")}
-            >
-              <Icon className="size-4" strokeWidth={1.5} />
-            </Link>
-          );
-        })}
       <form action={signOutAction}>
-        <button type="submit" title="Вийти" aria-label="Вийти" className={roundButton}>
+        <button
+          type="submit"
+          title="Вийти"
+          aria-label="Вийти"
+          className={roundButton}
+        >
           <LogOut className="size-4" strokeWidth={1.5} />
         </button>
       </form>
@@ -72,15 +73,26 @@ export function SidebarService() {
   );
 }
 
-/** Нижня панель вкладок (mobile): усі розділи, активний — зелена «пігулка». */
+/** Нижня панель вкладок (mobile): «Події» і «Шаблони», активна — зелена «пігулка». */
 export function MobileTabBar() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<MobileTabBarView pathname="" />}>
+      <MobileTabBarLive />
+    </Suspense>
+  );
+}
+
+function MobileTabBarLive() {
+  return <MobileTabBarView pathname={usePathname()} />;
+}
+
+function MobileTabBarView({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Навігація дашборду"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-4 items-center gap-1 px-2">
+      <ul className="mx-auto grid h-16 max-w-xs grid-cols-2 items-center gap-1 px-2">
         {dashboardNav.map(({ title, href, icon: Icon }) => {
           const active = isNavActive(href, pathname);
           return (
@@ -90,7 +102,9 @@ export function MobileTabBar() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-medium tracking-tight transition-colors",
-                  active ? "bg-sage text-on-accent" : "text-ink-muted hover:bg-sage-light/20 hover:text-sage-deep",
+                  active
+                    ? "bg-sage text-on-accent"
+                    : "text-ink-muted hover:bg-sage-light/20 hover:text-sage-deep",
                 )}
               >
                 <Icon className="size-5" strokeWidth={1.5} />

@@ -47,3 +47,8 @@ export function configForAudience(config: TemplateConfig, audience: Audience): T
   if (audience === "plural") return config;
   return { ...config, texts: { ...config.texts, ...config.audienceTexts[audience] } };
 }
+
+/** Список шаблонів для вибору у формі події (ключ + назва), у порядку реєстру. */
+export function templateOptions(): { key: TemplateKey; name: string }[] {
+  return Object.values(templates).map((t) => ({ key: t.key as TemplateKey, name: t.name }));
+}

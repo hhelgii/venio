@@ -1,25 +1,15 @@
 "use client";
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { ListPlus, Loader2, Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { suggestVocative, type GreetingGender } from "@/lib/greeting";
 import { FORMALITY_LABELS, GENDER_LABELS } from "@/lib/guests";
-import { addGuest, addGuestsBulk } from "@/server/actions/guests";
+import { addGuest } from "@/server/actions/guests";
 import { useGuests } from "./guests-context";
 
 const control = "h-11 text-base sm:h-9 sm:text-sm";
@@ -170,65 +160,5 @@ export function AddGuestForm() {
         Додати
       </Button>
     </form>
-  );
-}
-
-export function BulkAddDialog() {
-  const { eventId } = useGuests();
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState("");
-  const [gender, setGender] = useState("");
-  const [pending, startTransition] = useTransition();
-  const count = text.split(/\r?\n/).filter((l) => l.trim()).length;
-
-  function submit() {
-    startTransition(async () => {
-      const result = await addGuestsBulk(eventId, text, gender);
-      if (result.ok) {
-        toast.success(result.message);
-        setText("");
-        setGender("");
-        setOpen(false);
-      } else {
-        toast.error(result.error);
-      }
-    });
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" className="h-11 sm:h-9">
-          <ListPlus />
-          Додати списком
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Додати гостей списком</DialogTitle>
-          <DialogDescription>
-            Один гість на рядок: «Ім&apos;я Прізвище». Стать обирається для всього списку — за потреби змініть її окремим гостям через редагування. Кличний відмінок підставиться автоматично.
-          </DialogDescription>
-        </DialogHeader>
-        <Textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={8}
-          placeholder={"Олена Коваленко\nТарас Шевчук\nМарта"}
-          className="text-base sm:text-sm"
-          aria-label="Список гостей"
-        />
-        <div className="grid gap-1.5 sm:max-w-48">
-          <Label htmlFor="bulk-gender">Стать гостів у списку</Label>
-          <GenderPicker id="bulk-gender" value={gender} onChange={setGender} />
-        </div>
-        <DialogFooter>
-          <Button onClick={submit} disabled={pending || count === 0 || !gender} className="h-11 w-full sm:h-9 sm:w-auto">
-            {pending ? <Loader2 className="animate-spin" /> : null}
-            Додати {count > 0 ? `(${count})` : ""}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

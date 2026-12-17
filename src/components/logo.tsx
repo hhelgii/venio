@@ -11,7 +11,7 @@ export function Logo({ className, href = "/" }: { className?: string; href?: str
 }
 
 /** Монограма «V» з маленькою іскрою — для вузького сайдбара та мобільної шапки. */
-export function Monogram({ className, href = "/dashboard", compact }: { className?: string; href?: string; compact?: boolean }) {
+export function Monogram({ className, href = "/dashboard/events", compact }: { className?: string; href?: string; compact?: boolean }) {
   return (
     <Link
       href={href}

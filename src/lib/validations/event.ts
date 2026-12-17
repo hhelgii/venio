@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { EVENT_TYPES, TIMEZONES } from "@/lib/events";
 import { localInputToDate } from "@/lib/dates";
+import { DEFAULT_TEMPLATE, isTemplateKey } from "@/templates/registry";
 
 const optionalText = (max: number) =>
   z
@@ -25,6 +26,12 @@ export const eventFormSchema = z
   .object({
     title: z.string().trim().min(2, "Вкажіть назву події").max(120, "Максимум 120 символів"),
     type: z.enum(EVENT_TYPES as [string, ...string[]], "Оберіть тип події"),
+    // Порожнє/відсутнє значення → шаблон за замовчуванням; невідомий ключ — помилка
+    templateKey: z
+      .string()
+      .optional()
+      .transform((v) => v || DEFAULT_TEMPLATE)
+      .refine(isTemplateKey, "Оберіть шаблон запрошення"),
     description: optionalText(2000),
     timezone: z.string().refine((v) => TIMEZONES.some((tz) => tz.value === v), "Оберіть часовий пояс"),
     startsAt: localDateTime,

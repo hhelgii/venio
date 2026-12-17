@@ -9,7 +9,6 @@ import type { EditableGuestField } from "@/lib/guests";
 import { PermissionError, requireEventMember } from "@/lib/permissions";
 import { generateInvitationSlug } from "@/lib/slug";
 import {
-  genderSchema,
   guestFieldSchemas,
   guestUpdateSchema,
   invitationSettingsSchema,
@@ -20,7 +19,6 @@ import {
 import type { ActionResult } from "./types";
 
 const MAX_GUESTS_PER_EVENT = 2000;
-const MAX_BULK_LINES = 300;
 const forbidden: ActionResult<never> = { ok: false, error: "Недостатньо прав для цієї дії" };
 
 async function canManage(eventId: string) {
@@ -33,9 +31,9 @@ async function canManage(eventId: string) {
   }
 }
 
+/** Гості показуються на /dashboard/events/[eventId] і в лічильниках списку подій. */
 function revalidateGuests() {
-  revalidatePath("/dashboard/guests");
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
 }
 
 async function assertCapacity(eventId: string, adding: number) {
@@ -63,43 +61,6 @@ export async function addGuest(
 
   revalidateGuests();
   return { ok: true, message: `${firstName} додано до списку` };
-}
-
-/**
- * Масове додавання: один гість на рядок у форматі "Ім'я Прізвище".
- * Стать обирається явно (одна для всього списку, далі — правка в таблиці); кличний відмінок не заповнюється.
- */
-export async function addGuestsBulk(eventId: string, text: string, gender: string): Promise<ActionResult> {
-  if (!(await canManage(eventId))) return forbidden;
-
-  const parsedGender = genderSchema.safeParse(gender);
-  if (!parsedGender.success) return { ok: false, error: "Оберіть стать гостей" };
-
-  const lines = text
-    .split(/\r?\n/)
-    .map((line) => line.trim().replace(/\s+/g, " "))
-    .filter(Boolean);
-
-  if (lines.length === 0) return { ok: false, error: "Додайте хоча б одне ім'я" };
-  if (lines.length > MAX_BULK_LINES) return { ok: false, error: `Максимум ${MAX_BULK_LINES} рядків за раз` };
-  if (!(await assertCapacity(eventId, lines.length))) {
-    return { ok: false, error: `Максимум ${MAX_GUESTS_PER_EVENT} гостей на подію` };
-  }
-
-  const data = lines.map((line) => {
-    const [first, ...rest] = line.split(" ");
-    const firstName = first.slice(0, 80);
-    return {
-      eventId,
-      firstName,
-      lastName: rest.join(" ").slice(0, 80) || null,
-      gender: parsedGender.data,
-    };
-  });
-
-  await prisma.guest.createMany({ data });
-  revalidateGuests();
-  return { ok: true, message: `Додано гостей: ${data.length}` };
 }
 
 export async function updateGuestField(

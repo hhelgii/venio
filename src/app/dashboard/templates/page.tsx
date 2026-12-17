@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { NoEvent } from "@/components/events/no-event";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { RsvpForm } from "@/components/invite/rsvp-form";
 import { PageHeader } from "@/components/layout/page-header";
-import { SelectTemplateButton } from "@/components/templates/select-template-button";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getActiveEvent } from "@/lib/active-event";
-import { prisma } from "@/lib/db";
+import { localInputToDate } from "@/lib/dates";
 import { audienceFor, invitationGreeting } from "@/lib/greeting";
-import { effectiveDeadline } from "@/lib/invitations";
-import { ClassicTemplate } from "@/templates/classic/classic-template";
-import { configForAudience, resolveTemplate, templates } from "@/templates/registry";
+import { ClassicTemplate, type TemplateEvent } from "@/templates/classic/classic-template";
+import { configForAudience, DEFAULT_TEMPLATE, resolveTemplate, templates } from "@/templates/registry";
 
 export const metadata: Metadata = { title: "Шаблони" };
 
@@ -18,6 +16,21 @@ const SAMPLE_GUESTS = [
   { id: "sample-1", firstName: "Олена", lastName: "Коваленко", vocativeName: "Олено", gender: "FEMALE" as const, formality: "VY" as const },
   { id: "sample-2", firstName: "Тарас", lastName: "Шевчук", vocativeName: "Тарасе", gender: "MALE" as const, formality: "VY" as const },
 ];
+
+/** Демо-подія для превʼю: жодних даних реальних подій користувача. */
+const DEMO_TZ = "Europe/Kyiv";
+const DEMO_EVENT: TemplateEvent = {
+  title: "Анна та Максим",
+  type: "WEDDING",
+  description: null,
+  startsAt: localInputToDate("2027-05-15T15:00", DEMO_TZ),
+  endsAt: localInputToDate("2027-05-15T23:00", DEMO_TZ),
+  timezone: DEMO_TZ,
+  locationName: "Локація вашої події",
+  locationAddress: "Адреса буде тут",
+  locationUrl: null,
+};
+const DEMO_DEADLINE = localInputToDate("2027-04-30T23:59", DEMO_TZ);
 
 const TEMPLATE_FEATURES = [
   "Персональне привітання для кожної групи гостей",
@@ -28,37 +41,9 @@ const TEMPLATE_FEATURES = [
 ];
 
 export default async function TemplatesPage() {
-  const active = await getActiveEvent();
-  if (!active) {
-    return (
-      <>
-        <PageHeader title="Шаблони" />
-        <NoEvent />
-      </>
-    );
-  }
-  const { event } = active;
-
-  // Для превʼю беремо реальну групу гостей (якщо є), інакше — приклад
-  const group = await prisma.invitationGroup.findFirst({
-    where: { eventId: event.id },
-    orderBy: { createdAt: "asc" },
-    select: {
-      salutationPrefix: true,
-      customSalutation: true,
-      expiresAt: true,
-      guests: {
-        orderBy: { createdAt: "asc" },
-        select: { id: true, firstName: true, lastName: true, vocativeName: true, gender: true, formality: true },
-      },
-    },
-  });
-  const realGroup = group?.guests.length ? group : null;
-  const previewGuests = realGroup?.guests ?? SAMPLE_GUESTS;
-  const config = configForAudience(
-    resolveTemplate(event.templateKey, event.templateConfig),
-    audienceFor(previewGuests),
-  );
+  // Превʼю — лише демо-дані без даних користувача, тож сторінку можна кешувати (і пререндерити)
+  "use cache";
+  const config = configForAudience(resolveTemplate(DEFAULT_TEMPLATE), audienceFor(SAMPLE_GUESTS));
 
   return (
     <>
@@ -70,13 +55,11 @@ export default async function TemplatesPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
         <div className="grid gap-4">
           {Object.values(templates).map((template) => {
-            const isActive = template.key === event.templateKey;
             return (
-              <Card key={template.key} className={isActive ? "ring-2 ring-sage" : undefined}>
+              <Card key={template.key}>
                 <CardHeader>
                   <div className="flex items-center gap-2">
                     <CardTitle className="text-2xl">{template.name}</CardTitle>
-                    {isActive ? <Badge>Обрано</Badge> : null}
                   </div>
                   <CardDescription>{template.description}</CardDescription>
                 </CardHeader>
@@ -89,7 +72,12 @@ export default async function TemplatesPage() {
                       </li>
                     ))}
                   </ul>
-                  <SelectTemplateButton eventId={event.id} templateKey={template.key} active={isActive} />
+                  <Button asChild className="h-11 w-full sm:h-9">
+                    <Link href={`/dashboard/events/new?template=${template.key}`}>
+                      Використати шаблон
+                      <ArrowRight />
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             );
@@ -105,14 +93,14 @@ export default async function TemplatesPage() {
             <div className="h-full overflow-y-auto overscroll-contain rounded-[1.9rem]">
               <ClassicTemplate
                 config={config}
-                event={event}
-                greeting={invitationGreeting(realGroup, previewGuests)}
+                event={DEMO_EVENT}
+                greeting={invitationGreeting(null, SAMPLE_GUESTS)}
                 calendar={null}
-                rsvpDeadline={effectiveDeadline(realGroup?.expiresAt, event.rsvpDeadline)}
+                rsvpDeadline={DEMO_DEADLINE}
                 rsvp={
                   <RsvpForm
                     slug={null}
-                    guests={previewGuests.map((g) => ({
+                    guests={SAMPLE_GUESTS.map((g) => ({
                       id: g.id,
                       name: [g.firstName, g.lastName].filter(Boolean).join(" "),
                       attendance: "PENDING",
@@ -129,7 +117,7 @@ export default async function TemplatesPage() {
             </div>
           </div>
           <figcaption className="mt-3 text-center text-xs text-muted-foreground">
-            Превʼю з даними вашої події. Відповіді в превʼю не зберігаються.
+            Превʼю з демо-даними. Відповіді в превʼю не зберігаються.
           </figcaption>
         </figure>
       </div>

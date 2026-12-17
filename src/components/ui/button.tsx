@@ -10,11 +10,11 @@ const buttonVariants = cva(
       variant: {
         default: "bg-sage text-on-accent hover:bg-sage/90",
         outline:
-          "border-hairline bg-canvas text-ink hover:bg-sage-light/20 aria-expanded:bg-sage-light/15",
+          "border-hairline bg-canvas text-ink hover:border-rose/60 hover:bg-blush/30 aria-expanded:bg-blush/30",
         secondary:
           "border-rose/50 bg-blush/40 text-[#5c4347] hover:bg-blush/70 aria-expanded:bg-blush/70",
         ghost:
-          "text-ink hover:bg-sage-light/20 hover:text-sage-deep aria-expanded:bg-sage-light/15",
+          "text-ink hover:bg-blush/30 hover:text-sage-deep aria-expanded:bg-blush/30",
         destructive:
           "bg-rose/40 text-[#6e343c] hover:bg-rose/65 focus-visible:ring-rose/60",
         link: "text-sage-deep underline-offset-4 hover:underline",

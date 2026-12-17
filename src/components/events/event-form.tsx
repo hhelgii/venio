@@ -20,12 +20,15 @@ const END_BEFORE_START = "Завершення не може бути раніш
 type EventFormProps = {
   action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
   defaultValues?: Partial<EventFormValues>;
+  /** Доступні шаблони запрошення (ключ + назва) */
+  templates: { key: string; name: string }[];
   submitLabel: string;
 };
 
-export function EventForm({ action, defaultValues = {}, submitLabel }: EventFormProps) {
+export function EventForm({ action, defaultValues = {}, submitLabel, templates }: EventFormProps) {
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const [type, setType] = useState(defaultValues.type ?? "WEDDING");
+  const [templateKey, setTemplateKey] = useState(defaultValues.templateKey ?? templates[0]?.key ?? "");
   const [timezone, setTimezone] = useState(defaultValues.timezone ?? DEFAULT_TIMEZONE);
   const [startsAt, setStartsAt] = useState(defaultValues.startsAt ?? "");
   const [endsAt, setEndsAt] = useState(defaultValues.endsAt ?? "");
@@ -117,6 +120,21 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
             </Select>
           </Field>
         </div>
+        {/* TODO: майбутнє live-превʼю шаблону з введеними даними */}
+        <Field id="templateKey" label="Шаблон запрошення" error={err("templateKey")}>
+          <Select name="templateKey" value={templateKey} onValueChange={setTemplateKey}>
+            <SelectTrigger id="templateKey" className={cn(fieldControl, "w-full")} {...invalid("templateKey")}>
+              <SelectValue>{templates.find((t) => t.key === templateKey)?.name}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {templates.map((t) => (
+                <SelectItem key={t.key} value={t.key}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
         <Field id="description" label="Опис" hint="Кілька слів для гостей — необов'язково" error={err("description")}>
           <Textarea
             id="description"

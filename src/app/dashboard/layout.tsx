@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { EventSwitcher } from "@/components/events/event-switcher";
 import { Monogram } from "@/components/logo";
+import { HeaderTitle } from "@/components/layout/header-title";
 import { MobileTabBar, SidebarNav, SidebarService } from "@/components/layout/nav-links";
 import { TodayLabel } from "@/components/layout/today-label";
 import { UserMenu } from "@/components/layout/user-menu";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getActiveEvent, getUserEvents } from "@/lib/active-event";
+import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 
 // Оболонка (сайдбар, шапка) рендериться статично; усе, що читає сесію,
@@ -29,16 +29,18 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-hairline bg-canvas/95 px-3 backdrop-blur sm:gap-3 sm:px-6 lg:px-8">
           <Monogram compact className="md:hidden" />
-          <Suspense fallback={<Skeleton className="h-10 w-36 rounded-full" />}>
-            <HeaderEventSwitcher />
-          </Suspense>
+          <div className="min-w-0 flex-1">
+            <Suspense fallback={<Skeleton className="h-6 w-40 max-w-full rounded-full" />}>
+              <HeaderEventTitles />
+            </Suspense>
+          </div>
           <Button asChild className="h-10 shrink-0 px-3 min-[480px]:px-4">
             <Link href="/dashboard/events/new" aria-label="Нова подія">
               <Plus strokeWidth={1.75} />
               <span className="hidden min-[480px]:inline">Нова подія</span>
             </Link>
           </Button>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <TodayLabel className="hidden text-[11px] font-medium tracking-[0.16em] text-ink-muted uppercase lg:block" />
             <Suspense fallback={<Skeleton className="size-10 rounded-full" />}>
               <HeaderUser />
@@ -59,10 +61,14 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   );
 }
 
-async function HeaderEventSwitcher() {
+/** Назви подій користувача — щоб шапка показала назву події з URL (без cookie «активної» події). */
+async function HeaderEventTitles() {
   const user = await requireUser();
-  const [events, active] = await Promise.all([getUserEvents(user.id), getActiveEvent()]);
-  return <EventSwitcher events={events} activeId={active?.event.id} />;
+  const events = await prisma.event.findMany({
+    where: { members: { some: { userId: user.id } } },
+    select: { id: true, title: true },
+  });
+  return <HeaderTitle events={events} />;
 }
 
 async function HeaderUser() {

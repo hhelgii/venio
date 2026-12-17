@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ATTENDANCE_LABELS, type GuestRow } from "@/lib/guests";
 import { getInvitationStatus, INVITATION_STATUS_LABELS, type InvitationStatus } from "@/lib/invitations";
 import { cn } from "@/lib/utils";
-import { AddGuestForm, BulkAddDialog } from "./add-guest";
+import { AddGuestForm } from "./add-guest";
 import { AttendanceBadge, InvitationCell } from "./cells";
 import { CreateInvitationDialog } from "./create-invitation-dialog";
 import { detailLabel, GuestEditDialog } from "./guest-edit-dialog";
@@ -161,9 +161,6 @@ export function GuestsList() {
             Скинути
           </Button>
         ) : null}
-        <div className="sm:ml-auto">
-          <BulkAddDialog />
-        </div>
       </div>
 
       {/* Панель дій з виділеними (на мобільних — закріплена над нижньою навігацією) */}
@@ -309,7 +306,8 @@ function GuestListItem({
       <Button
         variant="ghost"
         size="icon"
-        className="size-10 shrink-0 text-sage-deep"
+        // По центру рядка (кнопка вища за рядок імені, тож верхнє вирівнювання піднімало її над центром)
+        className="size-10 shrink-0 self-center text-sage-deep hover:bg-blush/35"
         onClick={onEdit}
         aria-label={`Редагувати ${fullName}`}
         title="Редагувати"

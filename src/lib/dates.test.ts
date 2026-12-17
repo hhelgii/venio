@@ -47,3 +47,31 @@ describe("eventFormSchema — діапазон дат події", () => {
     expect(eventFormSchema.safeParse({ ...base, startsAt: "2027-06-12T16:00", endsAt: "2027-06-13T01:00" }).success).toBe(true);
   });
 });
+
+describe("eventFormSchema — шаблон запрошення", () => {
+  const base = {
+    title: "Весілля",
+    type: "WEDDING",
+    description: "",
+    timezone: "Europe/Kyiv",
+    startsAt: "",
+    endsAt: "",
+    rsvpDeadline: "",
+    locationName: "",
+    locationAddress: "",
+    locationUrl: "",
+  };
+  it("зберігає обраний існуючий шаблон", () => {
+    const result = eventFormSchema.safeParse({ ...base, templateKey: "classic" });
+    expect(result.success && result.data.templateKey).toBe("classic");
+  });
+  it("без значення підставляє шаблон за замовчуванням", () => {
+    const result = eventFormSchema.safeParse({ ...base, templateKey: "" });
+    expect(result.success && result.data.templateKey).toBe("classic");
+  });
+  it("відхиляє невідомий шаблон", () => {
+    const result = eventFormSchema.safeParse({ ...base, templateKey: "neon" });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({ path: ["templateKey"], message: "Оберіть шаблон запрошення" });
+  });
+});

@@ -82,7 +82,8 @@ export function RsvpForm({ slug, guests, responded, closed = false, texts, quest
             attendance: a.attendance!,
             needsHotel: attending && questions.hotel.enabled && a.needsHotel,
             needsTransport: attending && questions.transport.enabled && a.needsTransport,
-            comment: questions.comment.enabled ? a.comment : "",
+            // «Не зможу»: коментар не показується й не надсилається
+            comment: questions.comment.enabled && attending ? a.comment : "",
           };
         }),
         website,
@@ -195,13 +196,16 @@ function GuestAnswerCard({
 }) {
   const commentId = useId();
   const attending = answer.attendance === "CONFIRMED";
+  const declined = answer.attendance === "DECLINED";
   const showExtras = attending && (questions.hotel.enabled || questions.transport.enabled);
+  const showComment = questions.comment.enabled && !declined;
 
   return (
     <fieldset
       aria-invalid={missing || undefined}
       className={cn(
-        "grid min-w-0 gap-4 rounded-3xl bg-[#fefcfa]/80 p-4 ring-1 ring-[#778c64]/20 sm:p-5",
+        // @container: розкладка залежить від ширини картки (і в прев'ю-«телефоні» шаблонів)
+        "@container grid w-full min-w-0 gap-4 rounded-3xl bg-[#fefcfa]/80 p-4 ring-1 ring-[#778c64]/20 sm:p-5",
         missing && "ring-2 ring-[#ddaeb4]",
       )}
     >
@@ -214,7 +218,7 @@ function GuestAnswerCard({
       />
 
       {showExtras ? (
-        <div className="grid gap-2 min-[420px]:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-2 @[26rem]:grid-cols-2">
           {questions.hotel.enabled ? (
             <CheckOption
               icon={<BedDouble className="size-5" />}
@@ -234,7 +238,7 @@ function GuestAnswerCard({
         </div>
       ) : null}
 
-      {questions.comment.enabled ? (
+      {showComment ? (
         <div className="grid gap-1.5">
           <label htmlFor={commentId} className="text-sm font-medium text-[#4a4d44]">
             {questions.comment.label}
@@ -247,7 +251,7 @@ function GuestAnswerCard({
             rows={2}
             placeholder={questions.comment.placeholder}
             // 16px+ шрифт: iOS не масштабує сторінку при фокусі
-            className="w-full resize-y rounded-2xl border border-[#778c64]/20 bg-[#fefcfa] px-4 py-3 text-base text-[#2e322a] placeholder:text-[#a9a79c] focus:border-[#778c64] focus:ring-2 focus:ring-[#b3c395]/60 focus:outline-none"
+            className="w-full resize-y rounded-2xl border border-[#778c64]/30 bg-[#fefcfa] px-4 py-3 text-base text-[#2e322a] placeholder:text-[#a9a79c] transition-colors focus:border-[#ddaeb4] focus:outline-none"
           />
         </div>
       ) : null}
@@ -290,7 +294,7 @@ function AnswersSummary({
               </span>
             </div>
             {extras.length ? <p className="mt-1 text-sm text-[#8a8b80]">{extras.join(" · ")}</p> : null}
-            {questions.comment.enabled && a.comment.trim() ? (
+            {questions.comment.enabled && a.attendance !== "DECLINED" && a.comment.trim() ? (
               <p className="mt-1 text-sm break-words whitespace-pre-line text-[#8a8b80]">«{a.comment.trim()}»</p>
             ) : null}
           </li>
@@ -315,7 +319,7 @@ function CheckOption({
   return (
     <label
       className={cn(
-        "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2 text-base transition-colors select-none",
+        "flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2 text-base transition-colors select-none",
         checked ? "border-[#778c64] bg-[#b3c395]/20 text-[#2e322a]" : "border-[#778c64]/20 bg-[#fefcfa] text-[#74766c] active:bg-[#b3c395]/15",
       )}
     >
@@ -326,7 +330,7 @@ function CheckOption({
         className="size-5 shrink-0 accent-[#778c64]"
       />
       <span className="shrink-0 text-[#8a6f4e]">{icon}</span>
-      <span className="min-w-0">{label}</span>
+      <span className="min-w-0 flex-1 leading-snug break-words">{label}</span>
     </label>
   );
 }
@@ -353,21 +357,22 @@ function Choice({
       aria-checked={checked}
       onClick={onSelect}
       className={cn(
-        "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border px-4 text-base font-medium transition-colors",
+        "inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-1.5 rounded-full border px-3 text-base font-medium whitespace-nowrap transition-colors",
         checked ? tone : "border-[#778c64]/20 bg-[#fefcfa] text-[#74766c] active:bg-[#b3c395]/15",
       )}
     >
-      {checked ? icon : null}
-      {text}
+      {checked ? <span className="shrink-0">{icon}</span> : null}
+      <span className="min-w-0 truncate">{text}</span>
     </button>
   );
 
   return (
-    <div className="grid gap-2">
+    <div className="@container grid min-w-0 gap-2">
       <span id={id} className="font-serif text-xl font-semibold break-words text-[#2e322a]">
         {label}
       </span>
-      <div role="radiogroup" aria-labelledby={id} className="flex gap-2">
+      {/* Дві рівні колонки; на дуже вузькій картці — одна */}
+      <div role="radiogroup" aria-labelledby={id} className="grid grid-cols-1 gap-2 @[12rem]:grid-cols-2">
         {option(value === true, yes, <Check className="size-4" />, () => onChange(true), "border-[#778c64] bg-[#778c64] text-[#fcfaf7]")}
         {option(value === false, no, <X className="size-4" />, () => onChange(false), "border-[#ddaeb4] bg-[#ddaeb4] text-[#4f2f35]")}
       </div>

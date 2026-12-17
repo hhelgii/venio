@@ -96,7 +96,7 @@
   --secondary-foreground: var(--text-ink);
   --muted: rgb(179 195 149 / 0.2);
   --muted-foreground: var(--text-muted);
-  --accent: rgb(179 195 149 / 0.2);
+  --accent: rgb(239 207 211 / 0.35);
   --accent-foreground: var(--text-ink);
   --destructive: #a34f5a; /* лише колір тексту помилок; рамки/заливки помилок — рожеві */
   --border: var(--hairline);
