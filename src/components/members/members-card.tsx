@@ -30,16 +30,16 @@ export async function MembersCard({ eventId, currentUserId }: { eventId: string;
         <CardTitle>Організатори</CardTitle>
         <CardDescription>Усі організатори мають повні права керування подією.</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-6">
-        <ul className="grid gap-1">
+      <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-6">
+        <ul className="grid grid-cols-[minmax(0,1fr)] divide-y divide-hairline">
           {members.map((member) => {
             const label = member.user.name || member.user.email;
             const isSelf = member.userId === currentUserId;
             return (
-              <li key={member.id} className="flex items-center gap-3 py-2">
+              <li key={member.id} className="flex items-center gap-3 py-3">
                 <Avatar className="size-9">
                   {member.user.image ? <AvatarImage src={member.user.image} alt="" /> : null}
-                  <AvatarFallback className="text-xs">{label.slice(0, 2).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-blush/55 text-xs font-medium text-[#784950]">{label.slice(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium">
@@ -65,14 +65,14 @@ export async function MembersCard({ eventId, currentUserId }: { eventId: string;
 
         {invites.length > 0 ? (
           <div className="grid gap-2">
-            <h3 className="text-sm font-medium">Очікують підтвердження</h3>
-            <ul className="grid gap-1">
+            <h3 className="eyebrow">Очікують підтвердження</h3>
+            <ul className="grid grid-cols-[minmax(0,1fr)] divide-y divide-hairline">
               {invites.map((invite) => {
                 const expired = invite.status === "EXPIRED" || invite.expiresAt < now;
                 return (
                   <li key={invite.id} className="flex items-center gap-3 py-1.5">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
-                      <Mail className="size-4 text-muted-foreground" />
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-light/30 text-sage-deep">
+                      <Mail className="size-4" strokeWidth={1.5} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm">{invite.email}</div>

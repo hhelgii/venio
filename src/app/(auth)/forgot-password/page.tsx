@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Відновлення пароля</CardTitle>
+        <CardTitle className="text-2xl">Відновлення пароля</CardTitle>
         <CardDescription>
           Вкажіть email облікового запису — надішлемо посилання для встановлення нового пароля.
           Так само можна встановити пароль для старого облікового запису без пароля.

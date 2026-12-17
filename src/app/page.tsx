@@ -179,8 +179,8 @@ export default function HomePage() {
             />
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="rounded-2xl border bg-card p-6">
-                  <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div key={title} className="rounded-3xl border bg-card p-6">
+                  <div className="mb-4 flex size-11 items-center justify-center rounded-full bg-sage-light/30 text-sage-deep">
                     <Icon className="size-5" />
                   </div>
                   <h3 className="text-lg font-semibold">{title}</h3>
@@ -192,15 +192,15 @@ export default function HomePage() {
         </section>
 
         {/* Як це працює */}
-        <section id="how" className="scroll-mt-16 bg-[#f8f4ee] text-stone-800">
+        <section id="how" className="scroll-mt-16 border-y border-[#e7dfd2] bg-[#f7f1e6] text-[#2e322a]">
           <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
             <SectionHeading eyebrow="Як це працює" title="Чотири кроки до списку гостей" tone="warm" />
             <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((step, index) => (
-                <li key={step.title} className="rounded-2xl bg-white/70 p-6 ring-1 ring-[#e3d6c3]">
+                <li key={step.title} className="rounded-2xl bg-[#fffdf9]/70 p-6 ring-1 ring-[#e7dfd2]">
                   <span className="font-serif text-4xl font-semibold text-[#b59a76]">{index + 1}</span>
-                  <h3 className="mt-3 text-lg font-semibold text-stone-900">{step.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{step.text}</p>
+                  <h3 className="mt-3 text-lg font-semibold text-[#2e322a]">{step.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#74766c]">{step.text}</p>
                 </li>
               ))}
             </ol>
@@ -321,18 +321,18 @@ function Audience({ icon: Icon, title, points }: { icon: typeof Heart; title: st
 function PhoneMockup() {
   return (
     <div className="relative mx-auto w-full max-w-[320px]" aria-label="Приклад запрошення" role="img">
-      <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-primary/10 blur-2xl" aria-hidden />
-      <div className="overflow-hidden rounded-[2.5rem] border-[10px] border-stone-900 bg-[#f8f4ee] shadow-2xl">
-        <div className="flex flex-col items-center px-6 pt-12 pb-8 text-center text-stone-800">
+      <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-blush/50 blur-2xl" aria-hidden />
+      <div className="overflow-hidden rounded-[2.5rem] border-[10px] border-[#2e322a] bg-[#fffaf2] shadow-2xl">
+        <div className="flex flex-col items-center px-6 pt-12 pb-8 text-center text-[#2e322a]">
           <p className="text-[0.6rem] font-medium tracking-[0.3em] text-[#8a6f4e] uppercase">Запрошуємо на весілля</p>
           <Ornament className="my-4 w-28 text-[#b59a76]" />
-          <p className="font-serif text-4xl leading-none font-semibold text-stone-900">Олена</p>
+          <p className="font-serif text-4xl leading-none font-semibold text-[#2e322a]">Олена</p>
           <p className="my-1 font-serif text-2xl text-[#b59a76] italic">&amp;</p>
-          <p className="font-serif text-4xl leading-none font-semibold text-stone-900">Тарас</p>
+          <p className="font-serif text-4xl leading-none font-semibold text-[#2e322a]">Тарас</p>
           <p className="mt-5 font-serif text-lg tracking-[0.15em] text-[#8a6f4e]">12 · 06 · 2027</p>
-          <div className="mt-8 w-full rounded-2xl bg-white/80 p-4 ring-1 ring-[#e3d6c3]">
-            <p className="font-serif text-xl font-semibold text-stone-900">Дорогі Марто та Іване!</p>
-            <p className="mt-2 text-xs leading-relaxed text-stone-600">
+          <div className="mt-8 w-full rounded-2xl bg-[#fffdf9]/80 p-4 ring-1 ring-[#e7dfd2]">
+            <p className="font-serif text-xl font-semibold text-[#2e322a]">Дорогі Марто та Іване!</p>
+            <p className="mt-2 text-xs leading-relaxed text-[#74766c]">
               З радістю запрошуємо вас розділити з нами цей день.
             </p>
             <div className="mt-4 grid gap-2 text-left text-xs">
@@ -340,14 +340,14 @@ function PhoneMockup() {
                 <div key={name} className="flex items-center justify-between gap-2">
                   <span className="font-medium">{name}</span>
                   <span className="flex gap-1">
-                    <span className={i === 0 ? "rounded-full bg-emerald-700 px-2.5 py-1 text-white" : "rounded-full border border-[#e3d6c3] px-2.5 py-1"}>Буду</span>
-                    <span className={i === 1 ? "rounded-full bg-stone-700 px-2.5 py-1 text-white" : "rounded-full border border-[#e3d6c3] px-2.5 py-1"}>Не зможу</span>
+                    <span className={i === 0 ? "rounded-full bg-[#778c64] px-2.5 py-1 text-[#fffaf2]" : "rounded-full border border-[#e7dfd2] px-2.5 py-1"}>Буду</span>
+                    <span className={i === 1 ? "rounded-full bg-[#ddaeb4] px-2.5 py-1 text-[#4f2f35]" : "rounded-full border border-[#e7dfd2] px-2.5 py-1"}>Не зможу</span>
                   </span>
                 </div>
               ))}
             </div>
           </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 text-[0.65rem] text-stone-500">
+          <span className="mt-5 inline-flex items-center gap-1.5 text-[0.65rem] text-[#8a8b80]">
             <Link2 className="size-3" />
             venio.app/invite/…
           </span>

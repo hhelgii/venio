@@ -105,7 +105,7 @@ export function EditableText({
       aria-label={`${label}: ${value || "не вказано"}. Натисніть, щоб змінити`}
       className={cn(
         control,
-        "flex w-full min-w-0 items-center rounded-md px-2 text-left text-sm transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        "flex w-full min-w-0 items-center rounded-md px-2 text-left text-sm transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:outline-none",
         !value && "text-muted-foreground",
         className,
       )}
@@ -134,10 +134,16 @@ export function VocativeCell({ guest, className }: { guest: GuestRow; className?
 
 // ───────────── Списки ─────────────
 
+/** Статуси відповіді — мʼякі пастельні «пігулки» */
 const attendanceStyles: Record<GuestRow["attendance"], string> = {
-  PENDING: "text-muted-foreground",
-  CONFIRMED: "text-emerald-700 dark:text-emerald-400",
-  DECLINED: "text-rose-700 dark:text-rose-400",
+  PENDING: "bg-surface text-ink-muted",
+  CONFIRMED: "bg-sage-light/35 text-[#3d4c32]",
+  DECLINED: "bg-blush/65 text-[#784950]",
+};
+const attendanceText: Record<GuestRow["attendance"], string> = {
+  PENDING: "text-ink-muted",
+  CONFIRMED: "text-[#3d4c32]",
+  DECLINED: "text-[#784950]",
 };
 
 export function AttendanceSelect({ guest, className }: { guest: GuestRow; className?: string }) {
@@ -146,14 +152,14 @@ export function AttendanceSelect({ guest, className }: { guest: GuestRow; classN
     <Select value={guest.attendance} onValueChange={(v) => updateField(guest.id, "attendance", v)}>
       <SelectTrigger
         aria-label="Статус присутності"
-        className={cn(control, "w-full font-medium", attendanceStyles[guest.attendance], className)}
+        className={cn(control, "w-full rounded-full border-transparent font-medium", attendanceStyles[guest.attendance], className)}
       >
         {/* Явний підпис: значення видно одразу з SSR, ще до гідрації Radix */}
         <SelectValue>{ATTENDANCE_LABELS[guest.attendance]}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {(Object.keys(ATTENDANCE_LABELS) as GuestRow["attendance"][]).map((key) => (
-          <SelectItem key={key} value={key} className={attendanceStyles[key]}>
+          <SelectItem key={key} value={key} className={attendanceText[key]}>
             {ATTENDANCE_LABELS[key]}
           </SelectItem>
         ))}
@@ -235,10 +241,10 @@ export function TriStateSelect({
 // ───────────── Запрошення ─────────────
 
 const statusBadge: Record<InvitationStatus, string> = {
-  NONE: "border-dashed text-muted-foreground",
-  CREATED: "bg-secondary text-secondary-foreground",
-  VIEWED: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
-  RESPONDED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+  NONE: "border-dashed border-[#d5ccb9]! text-ink-muted",
+  CREATED: "bg-surface text-ink-muted",
+  VIEWED: "bg-blush/55 text-[#784950]",
+  RESPONDED: "bg-sage-light/35 text-[#3d4c32]",
 };
 
 export function InvitationStatusBadge({ status }: { status: InvitationStatus }) {

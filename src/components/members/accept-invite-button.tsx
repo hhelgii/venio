@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Check, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { acceptInvite } from "@/server/actions/members";
 

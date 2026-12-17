@@ -1,10 +1,13 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { EventSwitcher } from "@/components/events/event-switcher";
-import { Logo } from "@/components/logo";
-import { MobileNav } from "@/components/layout/mobile-nav";
-import { NavLinks } from "@/components/layout/nav-links";
+import { Monogram } from "@/components/logo";
+import { MobileTabBar, SidebarNav, SidebarService } from "@/components/layout/nav-links";
+import { TodayLabel } from "@/components/layout/today-label";
 import { UserMenu } from "@/components/layout/user-menu";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getActiveEvent, getUserEvents } from "@/lib/active-event";
 import { requireUser } from "@/lib/session";
@@ -13,31 +16,36 @@ import { requireUser } from "@/lib/session";
 // стрімиться всередині <Suspense> (вимога Cache Components у Next.js 16).
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
-    <div className="flex min-h-dvh">
-      {/* Сайдбар — лише на md+ */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-sidebar md:flex">
-        <div className="flex h-16 items-center px-6">
-          <Logo href="/dashboard" />
+    <div className="flex min-h-dvh bg-canvas">
+      {/* Вузький молочний сайдбар — лише на md+. Без overflow-hidden: активна вкладка виступає за межу. */}
+      <aside className="sticky top-0 z-20 hidden h-dvh w-[88px] shrink-0 flex-col border-r border-hairline bg-canvas py-6 md:flex">
+        <Monogram className="mx-auto" />
+        <div className="mt-10 flex-1">
+          <SidebarNav />
         </div>
-        <div className="flex-1 overflow-y-auto px-3 py-2">
-          <NavLinks />
-        </div>
+        <SidebarService />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 sm:px-6">
-          <MobileNav />
-          <Logo href="/dashboard" className="hidden text-xl sm:block md:hidden" />
-          <Suspense fallback={<Skeleton className="h-9 w-40" />}>
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-hairline bg-canvas/95 px-3 backdrop-blur sm:gap-3 sm:px-6 lg:px-8">
+          <Monogram compact className="md:hidden" />
+          <Suspense fallback={<Skeleton className="h-10 w-36 rounded-full" />}>
             <HeaderEventSwitcher />
           </Suspense>
-          <div className="ml-auto flex items-center gap-2">
-            <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
+          <Button asChild className="h-10 shrink-0 px-3 min-[480px]:px-4">
+            <Link href="/dashboard/events/new" aria-label="Нова подія">
+              <Plus strokeWidth={1.75} />
+              <span className="hidden min-[480px]:inline">Нова подія</span>
+            </Link>
+          </Button>
+          <div className="ml-auto flex items-center gap-3">
+            <TodayLabel className="hidden text-[11px] font-medium tracking-[0.16em] text-ink-muted uppercase lg:block" />
+            <Suspense fallback={<Skeleton className="size-10 rounded-full" />}>
               <HeaderUser />
             </Suspense>
           </div>
         </header>
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 md:pb-10 lg:px-10 lg:pt-8">
           <div className="mx-auto w-full max-w-6xl">
             <Suspense fallback={<PageSkeleton />}>
               <RequireAuth>{children}</RequireAuth>
@@ -45,6 +53,8 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
           </div>
         </main>
       </div>
+
+      <MobileTabBar />
     </div>
   );
 }
@@ -65,4 +75,3 @@ async function RequireAuth({ children }: { children: React.ReactNode }) {
   await requireUser();
   return children;
 }
-

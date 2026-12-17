@@ -98,7 +98,7 @@ function PasswordInput({
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Сховати пароль" : "Показати пароль"}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-muted-foreground hover:text-sage-deep focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:outline-none"
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -109,14 +109,14 @@ function PasswordInput({
 function FormAlert({ state }: { state: AuthFormState }) {
   if (state.error) {
     return (
-      <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      <p role="alert" className="rounded-2xl bg-blush/50 px-4 py-3 text-sm text-[#6e343c]">
         {state.error}
       </p>
     );
   }
   if (state.message) {
     return (
-      <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+      <p role="status" className="rounded-2xl bg-sage-light/35 px-4 py-3 text-sm text-[#3d4c32]">
         {state.message}
       </p>
     );

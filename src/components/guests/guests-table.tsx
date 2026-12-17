@@ -66,7 +66,7 @@ const helper = createColumnHelper<typeof features, GuestRow>();
 function SortHeader({ label, sorted, onClick }: { label: string; sorted: false | "asc" | "desc"; onClick?: (e: unknown) => void }) {
   const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
   return (
-    <button type="button" onClick={onClick} className="-ml-2 inline-flex h-8 items-center gap-1 rounded-md px-2 hover:bg-muted">
+    <button type="button" onClick={onClick} className="-ml-2 inline-flex h-8 items-center gap-1 rounded-lg px-2 tracking-[0.12em] uppercase hover:bg-elevated hover:text-ink">
       {label}
       <Icon className={cn("size-3.5", !sorted && "opacity-40")} />
     </button>
@@ -245,7 +245,7 @@ export function GuestsTable() {
       {/* Панель пошуку та фільтрів */}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="relative sm:w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" strokeWidth={1.5} />
           <Input
             type="search"
             value={search}
@@ -311,7 +311,7 @@ export function GuestsTable() {
 
       {/* Панель дій з виділеними (на мобільних — закріплена знизу) */}
       {selected.length > 0 ? (
-        <div className="fixed inset-x-3 bottom-3 z-40 flex flex-wrap items-center gap-2 rounded-xl border bg-background/95 p-2 shadow-lg backdrop-blur md:static md:inset-auto md:bg-muted/50 md:shadow-none">
+        <div className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex flex-wrap items-center gap-2 rounded-2xl border border-hairline bg-elevated/95 p-2 shadow-float backdrop-blur md:static md:inset-auto md:bg-surface md:shadow-none">
           <span className="px-2 text-sm font-medium">Обрано: {selected.length}</span>
           <div className="ml-auto flex gap-2">
             <Button onClick={() => setInvite({ open: true, guests: selected })} className="h-11 md:h-8">
@@ -342,14 +342,14 @@ export function GuestsTable() {
       ) : (
         <>
           {/* Desktop / планшет: таблиця з горизонтальним скролом і закріпленим ім'ям */}
-          <div className="hidden overflow-hidden rounded-xl border md:block">
+          <div className="hidden overflow-hidden rounded-3xl border border-hairline bg-elevated md:block">
             <div className="overflow-x-auto overscroll-x-contain">
               <table className="w-full border-collapse text-sm">
-                <thead className="bg-muted/60 text-left text-xs font-medium text-muted-foreground">
+                <thead className="text-left text-[10px] font-medium tracking-[0.12em] text-ink-muted uppercase">
                   {table.getHeaderGroups().map((group) => (
-                    <tr key={group.id} className="bg-muted">
+                    <tr key={group.id} className="bg-surface">
                       {group.headers.map((header) => (
-                        <th key={header.id} scope="col" className={cn("h-10 px-2 font-medium whitespace-nowrap", columnClass[header.column.id])}>
+                        <th key={header.id} scope="col" className={cn("h-11 px-2 font-medium whitespace-nowrap", columnClass[header.column.id])}>
                           {header.column.id === "select" ? (
                             <Checkbox
                               checked={allVisibleSelected ? true : someVisibleSelected ? "indeterminate" : false}
@@ -370,10 +370,10 @@ export function GuestsTable() {
                       key={row.id}
                       data-selected={row.getIsSelected() || undefined}
                       // Суцільні кольори фону: напівпрозорий фон "просвічував" би крізь sticky-колонки
-                      className="border-t bg-background transition-colors hover:bg-[color-mix(in_oklch,var(--muted)_50%,var(--background))] data-selected:bg-[color-mix(in_oklch,var(--primary)_6%,var(--background))]"
+                      className="border-t border-hairline bg-elevated transition-colors hover:bg-[#fbf6ee] data-selected:bg-[#f3f2e6]"
                     >
                       {row.getAllCells().map((cell) => (
-                        <td key={cell.id} className={cn("px-2 py-1 align-middle", columnClass[cell.column.id])}>
+                        <td key={cell.id} className={cn("px-2 py-1.5 align-middle", columnClass[cell.column.id])}>
                           <table.FlexRender cell={cell} />
                         </td>
                       ))}
@@ -386,11 +386,10 @@ export function GuestsTable() {
 
           {/* Mobile: картки з inline-редагуванням */}
           <div className="grid gap-3 md:hidden">
-            <label className="flex min-h-10 items-center gap-3 px-1 text-sm text-muted-foreground">
+            <label className="flex min-h-10 items-center gap-3 px-1 text-sm text-ink-muted">
               <Checkbox
                 checked={allVisibleSelected ? true : someVisibleSelected ? "indeterminate" : false}
                 onCheckedChange={(v) => toggleAllVisible(v === true)}
-                className="size-5"
               />
               Обрати всіх ({rows.length})
             </label>
@@ -438,10 +437,12 @@ export function GuestsTable() {
 
 function EmptyState({ icon: Icon, title, text }: { icon: typeof Search; title: string; text: string }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center">
-      <Icon className="mb-3 size-8 text-muted-foreground" />
-      <p className="font-medium">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+    <div className="flex flex-col items-center rounded-3xl border border-dashed border-[#d5ccb9] bg-elevated px-6 py-12 text-center">
+      <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-blush/55 text-[#784950]">
+        <Icon className="size-5" strokeWidth={1.5} />
+      </span>
+      <p className="font-serif text-xl font-semibold text-ink">{title}</p>
+      <p className="mt-1 text-sm text-ink-muted">{text}</p>
     </div>
   );
 }

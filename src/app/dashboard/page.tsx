@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin, Settings, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock, MapPin, Settings, Users, type LucideIcon } from "lucide-react";
 import { NoEvent } from "@/components/events/no-event";
 import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconChip, type ChipTone } from "@/components/ui/icon-chip";
 import { getActiveEvent } from "@/lib/active-event";
 import { formatEventDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
@@ -33,7 +33,6 @@ export default async function DashboardPage() {
   const total = attendance.reduce((sum, a) => sum + a._count, 0);
 
   const stats = [
-    { label: "Усього гостей", value: total },
     { label: "Підтвердили", value: count("CONFIRMED") },
     { label: "Відмовились", value: count("DECLINED") },
     { label: "Очікуємо", value: count("PENDING") },
@@ -42,11 +41,12 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader
+        eyebrow={EVENT_TYPE_LABELS[event.type]}
         title={event.title}
         actions={
-          <Button asChild variant="outline" className="h-11 sm:h-9">
+          <Button asChild variant="outline" className="h-11 px-4 sm:h-10">
             <Link href="/dashboard/settings">
-              <Settings />
+              <Settings strokeWidth={1.5} />
               Налаштування
             </Link>
           </Button>
@@ -56,21 +56,19 @@ export default async function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <div className="flex flex-wrap items-center gap-2">
-              <CardTitle>Деталі події</CardTitle>
-              <Badge variant="secondary">{EVENT_TYPE_LABELS[event.type]}</Badge>
-            </div>
+            <p className="eyebrow">Про подію</p>
+            <CardTitle>Деталі події</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-3 text-sm">
-            <Detail icon={CalendarDays}>
+          <CardContent className="grid gap-4 text-sm">
+            <Detail icon={CalendarDays} tone="sage">
               {event.startsAt ? formatEventDate(event.startsAt, event.timezone) : "Дату ще не вказано"}
             </Detail>
             {event.rsvpDeadline ? (
-              <Detail icon={Clock}>
+              <Detail icon={Clock} tone="rose">
                 Відповісти до {formatEventDate(event.rsvpDeadline, event.timezone, false)}
               </Detail>
             ) : null}
-            <Detail icon={MapPin}>
+            <Detail icon={MapPin} tone="blush">
               {event.locationName || event.locationAddress ? (
                 <>
                   {event.locationName}
@@ -81,11 +79,11 @@ export default async function DashboardPage() {
                 "Місце ще не вказано"
               )}
             </Detail>
-            <Detail icon={Users}>
+            <Detail icon={Users} tone="green">
               {membersCount === 1 ? (
                 <>
                   Ви керуєте подією самостійно ·{" "}
-                  <Link href="/dashboard/settings#members" className="text-primary underline-offset-4 hover:underline">
+                  <Link href="/dashboard/settings#members" className="font-medium text-sage-deep underline-offset-4 hover:underline">
                     запросити партнера
                   </Link>
                 </>
@@ -94,37 +92,47 @@ export default async function DashboardPage() {
               )}
             </Detail>
             {event.description ? (
-              <p className="mt-2 whitespace-pre-line text-muted-foreground">{event.description}</p>
+              <p className="mt-1 rounded-2xl bg-surface p-4 leading-relaxed whitespace-pre-line text-ink-muted">{event.description}</p>
             ) : null}
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Відповіді гостей</CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-3">
+        {/* Ключовий акцентний блок: заповнений шавлієвим */}
+        <section className="flex flex-col gap-5 rounded-3xl bg-sage p-5 text-canvas sm:p-6" aria-labelledby="rsvp-title">
+          <div>
+            <p className="text-[11px] font-medium tracking-[0.16em] text-canvas/75 uppercase">Відповіді гостей</p>
+            <p id="rsvp-title" className="mt-3 flex items-baseline gap-2">
+              <span className="text-5xl leading-none font-semibold tracking-tight tabular-nums">{total}</span>
+              <span className="text-sm text-canvas/80">усього гостей</span>
+            </p>
+          </div>
+          <dl className="grid grid-cols-3 gap-2">
             {stats.map((stat) => (
-              <div key={stat.label} className="rounded-lg bg-muted/60 p-3">
-                <div className="text-2xl font-semibold tabular-nums">{stat.value}</div>
-                <div className="text-xs text-muted-foreground">{stat.label}</div>
+              <div key={stat.label} className="min-w-0 rounded-2xl bg-canvas/12 px-3 py-2.5">
+                <dd className="text-xl font-semibold tabular-nums">{stat.value}</dd>
+                <dt className="truncate text-[11px] text-canvas/80">{stat.label}</dt>
               </div>
             ))}
-            <Button asChild variant="secondary" className="col-span-2 mt-1 h-11 sm:h-9">
-              <Link href="/dashboard/guests">Перейти до гостей</Link>
-            </Button>
-          </CardContent>
-        </Card>
+          </dl>
+          <Link
+            href="/dashboard/guests"
+            className="group mt-auto flex items-center gap-3 rounded-full bg-elevated py-1.5 pr-4 pl-1.5 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:outline-none"
+          >
+            <IconChip icon={Users} tone="sage" className="size-8" />
+            <span className="flex-1">Перейти до гостей</span>
+            <ChevronRight className="size-4 text-ink-muted transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
+          </Link>
+        </section>
       </div>
     </>
   );
 }
 
-function Detail({ icon: Icon, children }: { icon: typeof CalendarDays; children: React.ReactNode }) {
+function Detail({ icon, tone, children }: { icon: LucideIcon; tone: ChipTone; children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 first-letter:uppercase">{children}</span>
+    <div className="flex items-center gap-3">
+      <IconChip icon={icon} tone={tone} />
+      <span className="min-w-0 break-words text-ink first-letter:uppercase">{children}</span>
     </div>
   );
 }

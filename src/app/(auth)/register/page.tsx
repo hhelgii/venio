@@ -14,7 +14,7 @@ export default function RegisterPage({ searchParams }: PageProps<"/register">) {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Реєстрація у Venio</CardTitle>
+        <CardTitle className="text-2xl">Реєстрація у Venio</CardTitle>
         <CardDescription>Створіть обліковий запис, щоб планувати подію та запрошувати гостей.</CardDescription>
       </CardHeader>
       <CardContent>

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useEffect, useMemo, useOptimistic, useTransition, type ReactNode } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { invitationGreeting } from "@/lib/greeting";
 import type { EditableGuestField, GuestRow } from "@/lib/guests";
 import { invitationPath } from "@/lib/invitations";

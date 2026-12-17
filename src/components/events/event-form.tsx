@@ -2,10 +2,11 @@
 
 import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Field, fieldControl } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateTimePicker, type CalendarMark } from "@/components/ui/date-time-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { DEFAULT_TIMEZONE, EVENT_TYPE_LABELS, EVENT_TYPES, TIMEZONES } from "@/lib/events";
@@ -23,6 +24,13 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const [type, setType] = useState(defaultValues.type ?? "WEDDING");
   const [timezone, setTimezone] = useState(defaultValues.timezone ?? DEFAULT_TIMEZONE);
+  const [startsAt, setStartsAt] = useState(defaultValues.startsAt ?? "");
+  const [rsvpDeadline, setRsvpDeadline] = useState(defaultValues.rsvpDeadline ?? "");
+  // Важливі дати підсвічуються в усіх календарях форми
+  const marks: CalendarMark[] = [
+    ...(startsAt ? [{ day: startsAt.slice(0, 10), label: "Дата події" }] : []),
+    ...(rsvpDeadline ? [{ day: rsvpDeadline.slice(0, 10), label: "Дедлайн відповіді" }] : []),
+  ];
   const errors = state.ok ? {} : (state.fieldErrors ?? {});
   const err = (key: string) => errors[key]?.[0];
 
@@ -47,7 +55,7 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
   return (
     <form onSubmit={handleSubmit} className="grid gap-8" noValidate>
       <section className="grid gap-4">
-        <h2 className="text-base font-semibold">Основне</h2>
+        <h2 className="eyebrow">Основне</h2>
         <Field id="title" label="Назва події" error={err("title")}>
           <Input
             id="title"
@@ -104,26 +112,29 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
       </section>
 
       <section className="grid gap-4">
-        <h2 className="text-base font-semibold">Дата та час</h2>
+        <h2 className="eyebrow">Дата та час</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="startsAt" label="Початок" error={err("startsAt")}>
-            <Input
+            <DateTimePicker
               id="startsAt"
               name="startsAt"
-              type="datetime-local"
-              defaultValue={defaultValues.startsAt}
-              className={fieldControl}
-              {...invalid("startsAt")}
+              value={startsAt}
+              onValueChange={setStartsAt}
+              defaultTime="16:00"
+              marks={marks}
+              invalid={Boolean(err("startsAt"))}
+              describedBy={err("startsAt") ? "startsAt-error" : undefined}
             />
           </Field>
           <Field id="endsAt" label="Завершення" error={err("endsAt")}>
-            <Input
+            <DateTimePicker
               id="endsAt"
               name="endsAt"
-              type="datetime-local"
-              defaultValue={defaultValues.endsAt}
-              className={fieldControl}
-              {...invalid("endsAt")}
+              defaultValue={defaultValues.endsAt ?? ""}
+              defaultTime="23:00"
+              marks={marks}
+              invalid={Boolean(err("endsAt"))}
+              describedBy={err("endsAt") ? "endsAt-error" : undefined}
             />
           </Field>
           <Field
@@ -132,20 +143,23 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
             hint="Після цієї дати гості бачать запрошення лише для перегляду й не можуть змінити відповідь. Для окремого запрошення можна задати власну дату."
             error={err("rsvpDeadline")}
           >
-            <Input
+            <DateTimePicker
               id="rsvpDeadline"
               name="rsvpDeadline"
-              type="datetime-local"
-              defaultValue={defaultValues.rsvpDeadline}
-              className={fieldControl}
-              {...invalid("rsvpDeadline")}
+              value={rsvpDeadline}
+              onValueChange={setRsvpDeadline}
+              defaultTime="23:59"
+              placeholder="Без обмеження"
+              marks={marks}
+              invalid={Boolean(err("rsvpDeadline"))}
+              describedBy={err("rsvpDeadline") ? "rsvpDeadline-error" : undefined}
             />
           </Field>
         </div>
       </section>
 
       <section className="grid gap-4">
-        <h2 className="text-base font-semibold">Локація</h2>
+        <h2 className="eyebrow">Локація</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="locationName" label="Назва місця" error={err("locationName")}>
             <Input

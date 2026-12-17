@@ -109,7 +109,7 @@ async function JoinContent({ params }: Pick<PageProps<"/join/[token]">, "params"
           <AcceptInviteButton token={token} />
         ) : (
           <>
-            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p className="rounded-2xl bg-blush/50 px-4 py-3 text-sm text-[#6e343c]">
               Запрошення надіслано на {maskEmail(invite.email)}, а ви увійшли як {user.email}.
             </p>
             <form action={signOutAction}>
@@ -132,7 +132,7 @@ function Problem({ title, text, action }: { title: string; text: string; action?
         <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
           <CircleAlert className="size-6" />
         </div>
-        <CardTitle className="text-xl">{title}</CardTitle>
+        <CardTitle className="text-2xl">{title}</CardTitle>
         <CardDescription>{text}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">

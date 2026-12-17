@@ -12,7 +12,7 @@ export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-pa
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Новий пароль</CardTitle>
+        <CardTitle className="text-2xl">Новий пароль</CardTitle>
         <CardDescription>Придумайте новий пароль для входу у Venio.</CardDescription>
       </CardHeader>
       <CardContent>

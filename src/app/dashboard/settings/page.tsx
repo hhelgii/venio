@@ -26,7 +26,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Налаштування" description="Деталі події та організатори." />
+      <PageHeader eyebrow={event.title} title="Налаштування" description="Деталі події та організатори." />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <Card>
           <CardHeader>

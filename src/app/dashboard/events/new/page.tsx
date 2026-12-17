@@ -10,6 +10,7 @@ export default function NewEventPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
+        eyebrow="Планування"
         title="Нова подія"
         description="Усі деталі можна змінити пізніше в налаштуваннях."
       />

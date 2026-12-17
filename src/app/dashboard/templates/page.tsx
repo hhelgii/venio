@@ -19,6 +19,14 @@ const SAMPLE_GUESTS = [
   { id: "sample-2", firstName: "Тарас", lastName: "Шевчук", vocativeName: "Тарасе", gender: "MALE" as const, formality: "VY" as const },
 ];
 
+const TEMPLATE_FEATURES = [
+  "Персональне привітання для кожної групи гостей",
+  "Окрема відповідь за кожного гостя: присутність, готель, трансфер, коментар",
+  "Звертання на «ти» або «Ви» для одиночних запрошень",
+  "Мапа, додавання в Google / Apple календар",
+  "Оптимізовано для Telegram, Viber та Instagram",
+];
+
 export default async function TemplatesPage() {
   const active = await getActiveEvent();
   if (!active) {
@@ -55,6 +63,7 @@ export default async function TemplatesPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Оформлення"
         title="Шаблони"
         description="Оформлення сторінки, яку побачать гості за персональним посиланням."
       />
@@ -63,21 +72,22 @@ export default async function TemplatesPage() {
           {Object.values(templates).map((template) => {
             const isActive = template.key === event.templateKey;
             return (
-              <Card key={template.key} className={isActive ? "ring-2 ring-primary" : undefined}>
+              <Card key={template.key} className={isActive ? "ring-2 ring-sage" : undefined}>
                 <CardHeader>
                   <div className="flex items-center gap-2">
-                    <CardTitle className="font-serif text-2xl">{template.name}</CardTitle>
+                    <CardTitle className="text-2xl">{template.name}</CardTitle>
                     {isActive ? <Badge>Обрано</Badge> : null}
                   </div>
                   <CardDescription>{template.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4">
-                  <ul className="grid gap-1 text-sm text-muted-foreground">
-                    <li>• Персональне привітання для кожної групи гостей</li>
-                    <li>• Окрема відповідь за кожного гостя: присутність, готель, трансфер, коментар</li>
-                    <li>• Звертання на «ти» або «Ви» для одиночних запрошень</li>
-                    <li>• Мапа, додавання в Google / Apple календар</li>
-                    <li>• Оптимізовано для Telegram, Viber та Instagram</li>
+                  <ul className="grid gap-2 text-sm text-ink-muted">
+                    {TEMPLATE_FEATURES.map((feature) => (
+                      <li key={feature} className="flex gap-2.5">
+                        <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-sage-light" aria-hidden />
+                        {feature}
+                      </li>
+                    ))}
                   </ul>
                   <SelectTemplateButton eventId={event.id} templateKey={template.key} active={isActive} />
                 </CardContent>
@@ -91,7 +101,7 @@ export default async function TemplatesPage() {
 
         {/* Превʼю в рамці телефона */}
         <figure className="mx-auto w-full max-w-[390px]">
-          <div className="h-[min(760px,80dvh)] overflow-hidden rounded-[2.5rem] border-[10px] border-stone-900 bg-stone-900 shadow-xl">
+          <div className="h-[min(760px,80dvh)] overflow-hidden rounded-[2.5rem] border-[10px] border-[#2e322a] bg-[#2e322a] shadow-soft">
             <div className="h-full overflow-y-auto overscroll-contain rounded-[1.9rem]">
               <ClassicTemplate
                 config={config}

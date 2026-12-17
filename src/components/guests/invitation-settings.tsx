@@ -2,9 +2,9 @@
 
 import { useId, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Formality } from "@/generated/prisma/enums";
 import { dateToLocalInput, formatEventDate } from "@/lib/dates";
@@ -88,8 +89,8 @@ export function InvitationSettingsFields({
   return (
     <div className="grid gap-4">
       <div className="grid gap-1.5" aria-live="polite">
-        <span className="text-xs font-medium text-muted-foreground">Попередній перегляд привітання</span>
-        <p data-testid="greeting-preview" className="rounded-lg bg-muted px-3 py-2 font-serif text-lg leading-snug break-words">
+        <span className="eyebrow">Попередній перегляд привітання</span>
+        <p data-testid="greeting-preview" className="rounded-2xl border border-hairline bg-surface px-4 py-3 font-serif text-xl leading-snug break-words text-ink">
           {greeting}
         </p>
       </div>
@@ -132,12 +133,12 @@ export function InvitationSettingsFields({
       </div>
 
       <div className="grid gap-2">
-        <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
-          <Checkbox
-            checked={value.useCustom}
-            onCheckedChange={(v) => onChange({ ...value, useCustom: v === true })}
-          />
+        <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface/60 px-4 py-2 text-sm font-medium text-ink">
           Вказати власне звертання
+          <Switch
+            checked={value.useCustom}
+            onCheckedChange={(v) => onChange({ ...value, useCustom: v })}
+          />
         </label>
         {value.useCustom ? (
           <div className="grid gap-1.5">
@@ -161,12 +162,17 @@ export function InvitationSettingsFields({
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-expires`}>Власний термін відповіді</Label>
         <div className="flex gap-2">
-          <Input
+          <DateTimePicker
             id={`${id}-expires`}
-            type="datetime-local"
             value={value.expiresAt}
-            onChange={(e) => onChange({ ...value, expiresAt: e.target.value })}
-            className={control}
+            onValueChange={(expiresAt) => onChange({ ...value, expiresAt })}
+            defaultTime="23:59"
+            placeholder="Як у події"
+            marks={
+              event.rsvpDeadline
+                ? [{ day: dateToLocalInput(new Date(event.rsvpDeadline), event.timezone).slice(0, 10), label: "Дедлайн події" }]
+                : []
+            }
           />
           {value.expiresAt ? (
             <Button type="button" variant="ghost" className="h-11 shrink-0 sm:h-9" onClick={() => onChange({ ...value, expiresAt: "" })}>

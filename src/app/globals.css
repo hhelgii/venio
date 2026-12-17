@@ -47,41 +47,76 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Палітра Venio: молоко · шавлія · пудра */
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-sage: var(--accent-green);
+  --color-sage-light: var(--accent-sage);
+  --color-sage-deep: var(--accent-green-deep);
+  --color-olive: var(--accent-olive);
+  --color-rose: var(--accent-rose);
+  --color-blush: var(--accent-blush);
+  --color-ink: var(--text-ink);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-faint: var(--text-faint);
+  --color-hairline: var(--hairline);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-float: var(--shadow-float);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.45 0.13 355);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.7 0.1 355);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.45 0.13 355);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* ── Дизайн-токени ── */
+  --bg-canvas: #fffaf2; /* фон сторінки та сайдбара */
+  --bg-surface: #f7f1e6; /* вкладені картки, поля, hover */
+  --bg-elevated: #fffdf9; /* світлі картки, сповіщення, поповери */
+  --accent-green: #778c64; /* первинний акцент */
+  --accent-sage: #b3c395; /* мʼякі акценти, focus-ring */
+  --accent-green-deep: #5c6f4b; /* hover, дрібний акцентний текст */
+  --accent-olive: #4a5a3c;
+  --accent-rose: #ddaeb4;
+  --accent-blush: #efcfd3;
+  --text-ink: #2e322a;
+  --text-muted: #74766c;
+  --text-faint: #c6bfb2;
+  --hairline: #e7dfd2;
+  --shadow-soft: 0 12px 30px -10px rgba(74, 70, 58, 0.08), 0 4px 10px -2px rgba(74, 70, 58, 0.04);
+  --shadow-float: 0 14px 36px -12px rgba(74, 70, 58, 0.12), 0 4px 12px -4px rgba(74, 70, 58, 0.05);
+
+  /* ── shadcn/ui, зіставлені з палітрою ── */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-ink);
+  --card: var(--bg-elevated);
+  --card-foreground: var(--text-ink);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--text-ink);
+  --primary: var(--accent-green);
+  --primary-foreground: var(--bg-canvas);
+  --secondary: var(--bg-surface);
+  --secondary-foreground: var(--text-ink);
+  --muted: var(--bg-surface);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-surface);
+  --accent-foreground: var(--text-ink);
+  --destructive: #a34f5a; /* приглушений трояндовий — читабельний на молочному */
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--accent-sage);
+  --chart-1: var(--accent-green);
+  --chart-2: var(--accent-sage);
+  --chart-3: var(--accent-rose);
+  --chart-4: var(--accent-blush);
+  --chart-5: var(--accent-olive);
+  --radius: 0.75rem;
+  --sidebar: var(--bg-canvas);
+  --sidebar-foreground: var(--text-muted);
+  --sidebar-primary: var(--accent-green);
+  --sidebar-primary-foreground: var(--bg-canvas);
+  --sidebar-accent: var(--bg-surface);
+  --sidebar-accent-foreground: var(--accent-green-deep);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--accent-sage);
 }
 
 .dark {
@@ -134,5 +169,44 @@
   }
   body {
     overflow-x: clip;
+  }
+}
+
+/* ── Сайдбар: зелена активна вкладка з увігнутими кутами справа ── */
+@layer components {
+  .sidebar-item-active {
+    position: relative;
+    z-index: 10;
+    background-color: var(--accent-green);
+    color: var(--bg-canvas);
+    border-top-left-radius: 16px;
+    border-bottom-left-radius: 16px;
+    margin-right: -1px; /* вкладка перекриває border-r сайдбара */
+  }
+  .sidebar-item-active::before,
+  .sidebar-item-active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+  }
+  .sidebar-item-active::before {
+    top: -20px;
+    background: radial-gradient(circle at 0 0, transparent 20px, var(--accent-green) 20.5px);
+  }
+  .sidebar-item-active::after {
+    bottom: -20px;
+    background: radial-gradient(circle at 0 100%, transparent 20px, var(--accent-green) 20.5px);
+  }
+
+  /* Дрібні підписи: верхній регістр і розріджений трекінг */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
   }
 }

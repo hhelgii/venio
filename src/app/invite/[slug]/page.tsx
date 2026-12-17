@@ -18,7 +18,7 @@ import { ClassicTemplate } from "@/templates/classic/classic-template";
 export const instant = false;
 
 export const viewport: Viewport = {
-  themeColor: "#f8f4ee",
+  themeColor: "#fffaf2",
   viewportFit: "cover",
 };
 

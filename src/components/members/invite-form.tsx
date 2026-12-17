@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, startTransition, type FormEvent } from "react";
 import { Loader2, Send } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { fieldControl } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

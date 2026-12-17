@@ -99,12 +99,12 @@ export function RsvpForm({ slug, guests, responded, closed = false, texts, quest
   // ───── Термін минув: лише перегляд ─────
   if (closed) {
     return (
-      <div className="grid gap-4 rounded-3xl bg-white/80 p-5 text-center ring-1 ring-[#e3d6c3] sm:p-6" role="status">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#efe6d8] text-[#8a6f4e]">
+      <div className="grid gap-4 rounded-3xl bg-[#fffdf9]/80 p-5 text-center ring-1 ring-[#e7dfd2] sm:p-6" role="status">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#f7f1e6] text-[#8a6f4e]">
           <LockKeyhole className="size-6" />
         </div>
-        <p className="font-serif text-2xl font-semibold text-stone-900">{texts.closedTitle}</p>
-        <p className="text-stone-600">{texts.closedNote}</p>
+        <p className="font-serif text-2xl font-semibold text-[#2e322a]">{texts.closedTitle}</p>
+        <p className="text-[#74766c]">{texts.closedNote}</p>
         {/* Показуємо збережені відповіді — зокрема внесені організаторами вручну */}
         {guests.some((g) => g.attendance !== "PENDING") ? (
           <AnswersSummary guests={guests} answers={answers} texts={texts} questions={questions} />
@@ -116,19 +116,19 @@ export function RsvpForm({ slug, guests, responded, closed = false, texts, quest
   // ───── Відповідь надіслано ─────
   if (done) {
     return (
-      <div className="rounded-3xl bg-white/80 p-5 text-center ring-1 ring-[#e3d6c3] sm:p-6" role="status">
-        <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-[#efe6d8] text-[#8a6f4e]">
+      <div className="rounded-3xl bg-[#fffdf9]/80 p-5 text-center ring-1 ring-[#e7dfd2] sm:p-6" role="status">
+        <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-[#f7f1e6] text-[#8a6f4e]">
           <Heart className="size-6" />
         </div>
-        <p className="font-serif text-2xl font-semibold text-stone-900">{texts.thankYouTitle}</p>
-        <p className="mt-2 text-stone-600">{anyAttending ? texts.thankYouAttending : texts.thankYouDeclined}</p>
+        <p className="font-serif text-2xl font-semibold text-[#2e322a]">{texts.thankYouTitle}</p>
+        <p className="mt-2 text-[#74766c]">{anyAttending ? texts.thankYouAttending : texts.thankYouDeclined}</p>
         <div className="mt-5">
           <AnswersSummary guests={guests} answers={answers} texts={texts} questions={questions} />
         </div>
         <button
           type="button"
           onClick={() => setDone(false)}
-          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-[#6f5638] underline-offset-4 active:bg-[#efe6d8]"
+          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-[#6f5638] underline-offset-4 active:bg-[#f7f1e6]"
         >
           <Pencil className="size-4" />
           Змінити відповідь
@@ -161,7 +161,7 @@ export function RsvpForm({ slug, guests, responded, closed = false, texts, quest
       ))}
 
       {error ? (
-        <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <p role="alert" className="rounded-2xl bg-[#efcfd3]/50 px-4 py-3 text-sm text-[#6e343c]">
           {error}
         </p>
       ) : null}
@@ -169,7 +169,7 @@ export function RsvpForm({ slug, guests, responded, closed = false, texts, quest
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-stone-900 px-6 text-base font-medium text-white transition-opacity active:opacity-80 disabled:opacity-60"
+        className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#778c64] px-6 text-base font-medium text-[#fffaf2] hover:bg-[#5c6f4b] transition-opacity active:opacity-80 disabled:opacity-60"
       >
         {pending ? <Loader2 className="size-5 animate-spin" /> : null}
         {texts.submit}
@@ -201,8 +201,8 @@ function GuestAnswerCard({
     <fieldset
       aria-invalid={missing || undefined}
       className={cn(
-        "grid min-w-0 gap-4 rounded-3xl bg-white/80 p-4 ring-1 ring-[#e3d6c3] sm:p-5",
-        missing && "ring-2 ring-rose-300",
+        "grid min-w-0 gap-4 rounded-3xl bg-[#fffdf9]/80 p-4 ring-1 ring-[#e7dfd2] sm:p-5",
+        missing && "ring-2 ring-[#ddaeb4]",
       )}
     >
       <Choice
@@ -236,7 +236,7 @@ function GuestAnswerCard({
 
       {questions.comment.enabled ? (
         <div className="grid gap-1.5">
-          <label htmlFor={commentId} className="text-sm font-medium text-stone-700">
+          <label htmlFor={commentId} className="text-sm font-medium text-[#4a4d44]">
             {questions.comment.label}
           </label>
           <textarea
@@ -247,7 +247,7 @@ function GuestAnswerCard({
             rows={2}
             placeholder={questions.comment.placeholder}
             // 16px+ шрифт: iOS не масштабує сторінку при фокусі
-            className="w-full resize-y rounded-2xl border border-[#e3d6c3] bg-white px-4 py-3 text-base text-stone-800 placeholder:text-stone-400 focus:border-[#b59a76] focus:ring-2 focus:ring-[#b59a76]/30 focus:outline-none"
+            className="w-full resize-y rounded-2xl border border-[#e7dfd2] bg-[#fffdf9] px-4 py-3 text-base text-[#2e322a] placeholder:text-[#a9a79c] focus:border-[#778c64] focus:ring-2 focus:ring-[#b3c395]/60 focus:outline-none"
           />
         </div>
       ) : null}
@@ -277,21 +277,21 @@ function AnswersSummary({
           attending && questions.transport.enabled && a.needsTransport ? questions.transport.label : null,
         ].filter(Boolean);
         return (
-          <li key={g.id} className="border-b border-[#e3d6c3] pb-3 text-stone-700">
+          <li key={g.id} className="border-b border-[#e7dfd2] pb-3 text-[#4a4d44]">
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0 truncate font-medium">{g.name}</span>
               <span
                 className={cn(
                   "shrink-0 font-medium",
-                  attending ? "text-emerald-700" : a.attendance === "DECLINED" ? "text-rose-700" : "text-stone-500",
+                  attending ? "text-[#5c6f4b]" : a.attendance === "DECLINED" ? "text-[#784950]" : "text-[#8a8b80]",
                 )}
               >
                 {attending ? texts.attendYes : a.attendance === "DECLINED" ? texts.attendNo : "—"}
               </span>
             </div>
-            {extras.length ? <p className="mt-1 text-sm text-stone-500">{extras.join(" · ")}</p> : null}
+            {extras.length ? <p className="mt-1 text-sm text-[#8a8b80]">{extras.join(" · ")}</p> : null}
             {questions.comment.enabled && a.comment.trim() ? (
-              <p className="mt-1 text-sm break-words whitespace-pre-line text-stone-500">«{a.comment.trim()}»</p>
+              <p className="mt-1 text-sm break-words whitespace-pre-line text-[#8a8b80]">«{a.comment.trim()}»</p>
             ) : null}
           </li>
         );
@@ -316,14 +316,14 @@ function CheckOption({
     <label
       className={cn(
         "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2 text-base transition-colors select-none",
-        checked ? "border-[#8a6f4e] bg-[#f5efe6] text-stone-900" : "border-[#e3d6c3] bg-white text-stone-600 active:bg-[#f5efe6]",
+        checked ? "border-[#778c64] bg-[#b3c395]/20 text-[#2e322a]" : "border-[#e7dfd2] bg-[#fffdf9] text-[#74766c] active:bg-[#f7f1e6]",
       )}
     >
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-5 shrink-0 accent-[#8a6f4e]"
+        className="size-5 shrink-0 accent-[#778c64]"
       />
       <span className="shrink-0 text-[#8a6f4e]">{icon}</span>
       <span className="min-w-0">{label}</span>
@@ -354,7 +354,7 @@ function Choice({
       onClick={onSelect}
       className={cn(
         "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border px-4 text-base font-medium transition-colors",
-        checked ? tone : "border-[#e3d6c3] bg-white text-stone-600 active:bg-[#f5efe6]",
+        checked ? tone : "border-[#e7dfd2] bg-[#fffdf9] text-[#74766c] active:bg-[#f7f1e6]",
       )}
     >
       {checked ? icon : null}
@@ -364,12 +364,12 @@ function Choice({
 
   return (
     <div className="grid gap-2">
-      <span id={id} className="font-serif text-xl font-semibold break-words text-stone-800">
+      <span id={id} className="font-serif text-xl font-semibold break-words text-[#2e322a]">
         {label}
       </span>
       <div role="radiogroup" aria-labelledby={id} className="flex gap-2">
-        {option(value === true, yes, <Check className="size-4" />, () => onChange(true), "border-emerald-700 bg-emerald-700 text-white")}
-        {option(value === false, no, <X className="size-4" />, () => onChange(false), "border-stone-700 bg-stone-700 text-white")}
+        {option(value === true, yes, <Check className="size-4" />, () => onChange(true), "border-[#778c64] bg-[#778c64] text-[#fffaf2]")}
+        {option(value === false, no, <X className="size-4" />, () => onChange(false), "border-[#ddaeb4] bg-[#ddaeb4] text-[#4f2f35]")}
       </div>
     </div>
   );

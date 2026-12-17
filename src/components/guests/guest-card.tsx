@@ -29,16 +29,15 @@ export function GuestCard({
   return (
     <article
       aria-label={fullName}
-      className={cn("rounded-xl border bg-card p-3 transition-colors", selected && "border-primary/50 bg-primary/5")}
+      className={cn("rounded-3xl border border-hairline bg-elevated p-4 transition-colors", selected && "border-sage/60 bg-[#f3f2e6]")}
     >
       <div className="flex items-center gap-3">
         <Checkbox
           checked={selected}
           onCheckedChange={(v) => onSelectedChange(v === true)}
           aria-label={`Обрати ${guest.firstName}`}
-          className="size-5"
         />
-        <h3 className="min-w-0 flex-1 truncate text-base font-medium">{fullName}</h3>
+        <h3 className="min-w-0 flex-1 truncate font-serif text-lg font-semibold text-ink">{fullName}</h3>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -62,7 +61,7 @@ export function GuestCard({
       </div>
 
       <details className="group mt-2 border-t pt-2">
-        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-sm text-ink-muted [&::-webkit-details-marker]:hidden">
           Ім&apos;я та звертання
           <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
         </summary>
@@ -93,7 +92,7 @@ export function GuestCard({
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid min-w-0 gap-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-[10px] font-medium tracking-[0.12em] text-ink-muted uppercase">{label}</span>
       {children}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check, Copy, Loader2, MailPlus, TriangleAlert } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -90,7 +90,7 @@ export function CreateInvitationDialog({
               <DialogTitle>Запрошення готове</DialogTitle>
               <DialogDescription>Надішліть це посилання гостям у месенджері.</DialogDescription>
             </DialogHeader>
-            <p className="rounded-lg bg-muted px-3 py-2 font-serif text-lg">{created.greeting}</p>
+            <p className="rounded-2xl border border-hairline bg-surface px-4 py-3 font-serif text-xl text-ink">{created.greeting}</p>
             <div className="flex gap-2">
               <Input readOnly value={created.url} className="h-11 text-base sm:h-9 sm:text-sm" onFocus={(e) => e.currentTarget.select()} aria-label="Посилання на запрошення" />
               <Button onClick={copy} className="h-11 shrink-0 sm:h-9" aria-label="Скопіювати посилання">
@@ -116,7 +116,7 @@ export function CreateInvitationDialog({
             <InvitationSettingsFields value={settings} onChange={setSettings} guests={selected} />
 
             {alreadyInvited.length > 0 ? (
-              <div className="grid gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <div className="grid gap-3 rounded-2xl border border-rose/60 bg-blush/40 p-4 text-sm text-[#5c4347]">
                 <p className="flex gap-2">
                   <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                   <span>

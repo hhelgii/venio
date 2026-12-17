@@ -19,7 +19,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Вхід у Venio</CardTitle>
+        <CardTitle className="text-2xl">Вхід у Venio</CardTitle>
         <CardDescription>Увійдіть за email і паролем.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -46,7 +46,7 @@ async function LoginOptions({ searchParams }: Pick<PageProps<"/login">, "searchP
   return (
     <div className="grid gap-5">
       {error ? (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="rounded-2xl bg-blush/50 px-4 py-3 text-sm text-[#6e343c]">
           {error}
         </p>
       ) : null}
