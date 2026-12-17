@@ -90,7 +90,7 @@ export function CreateInvitationDialog({
               <DialogTitle>Запрошення готове</DialogTitle>
               <DialogDescription>Надішліть це посилання гостям у месенджері.</DialogDescription>
             </DialogHeader>
-            <p className="rounded-2xl border border-hairline bg-surface px-4 py-3 font-serif text-xl text-ink">{created.greeting}</p>
+            <p className="rounded-2xl border border-hairline bg-sage-light/15 px-4 py-3 font-serif text-xl text-ink">{created.greeting}</p>
             <div className="flex gap-2">
               <Input readOnly value={created.url} className="h-11 text-base sm:h-9 sm:text-sm" onFocus={(e) => e.currentTarget.select()} aria-label="Посилання на запрошення" />
               <Button onClick={copy} className="h-11 shrink-0 sm:h-9" aria-label="Скопіювати посилання">

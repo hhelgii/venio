@@ -90,7 +90,7 @@ export function InvitationSettingsFields({
     <div className="grid gap-4">
       <div className="grid gap-1.5" aria-live="polite">
         <span className="eyebrow">Попередній перегляд привітання</span>
-        <p data-testid="greeting-preview" className="rounded-2xl border border-hairline bg-surface px-4 py-3 font-serif text-xl leading-snug break-words text-ink">
+        <p data-testid="greeting-preview" className="rounded-2xl border border-hairline bg-sage-light/15 px-4 py-3 font-serif text-xl leading-snug break-words text-ink">
           {greeting}
         </p>
       </div>
@@ -133,7 +133,7 @@ export function InvitationSettingsFields({
       </div>
 
       <div className="grid gap-2">
-        <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface/60 px-4 py-2 text-sm font-medium text-ink">
+        <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-hairline bg-sage-light/10 px-4 py-2 text-sm font-medium text-ink">
           Вказати власне звертання
           <Switch
             checked={value.useCustom}

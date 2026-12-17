@@ -37,7 +37,7 @@ export function EventSwitcher({ events, activeId }: { events: EventOption[]; act
         <button
           type="button"
           aria-label="Обрати подію"
-          className="flex h-10 max-w-[38vw] min-w-0 items-center gap-2 rounded-full border border-hairline bg-surface pr-3 pl-4 text-sm font-medium text-ink transition-colors outline-none hover:bg-elevated focus-visible:ring-2 focus-visible:ring-sage-light/60 data-[state=open]:bg-elevated min-[480px]:max-w-[44vw] sm:max-w-xs"
+          className="flex h-10 max-w-[38vw] min-w-0 items-center gap-2 rounded-full border border-hairline bg-sage-light/15 pr-3 pl-4 text-sm font-medium text-ink transition-colors outline-none hover:bg-sage-light/20 focus-visible:ring-2 focus-visible:ring-sage-light/60 data-[state=open]:bg-canvas min-[480px]:max-w-[44vw] sm:max-w-xs"
         >
           <span className="truncate">{active?.title ?? "Оберіть подію"}</span>
           {pending ? (

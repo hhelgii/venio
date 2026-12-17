@@ -59,12 +59,12 @@ export function ClassicTemplate({
       : null);
 
   return (
-    <div className="invite-classic min-h-full bg-[#fffaf2] text-[#2e322a] [padding-bottom:env(safe-area-inset-bottom)]">
+    <div className="invite-classic min-h-full bg-[#fefcfa] text-[#2e322a] [padding-bottom:env(safe-area-inset-bottom)]">
       {/* Обкладинка */}
       <header className="relative flex min-h-[85svh] flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-4 rounded-[2rem] border border-[#c9b79c]/50 sm:inset-8"
+          className="pointer-events-none absolute inset-4 rounded-[2rem] border border-[#ddaeb4]/50 sm:inset-8"
         />
         <p className="text-[0.7rem] font-medium tracking-[0.3em] text-[#8a6f4e] uppercase sm:text-xs">
           {texts.eyebrow[event.type]}
@@ -79,7 +79,7 @@ export function ClassicTemplate({
           </p>
         ) : null}
         <div aria-hidden className="absolute bottom-10 flex flex-col items-center gap-2 text-xs tracking-widest text-[#8a6f4e]/80 uppercase">
-          <span className="h-10 w-px animate-pulse bg-[#b59a76]" />
+          <span className="h-10 w-px animate-pulse bg-[#ddaeb4]" />
         </div>
       </header>
 
@@ -131,7 +131,7 @@ export function ClassicTemplate({
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#b59a76] px-5 text-sm font-medium text-[#6f5638] transition-colors active:bg-[#f7f1e6]"
+                  className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#ddaeb4] px-5 text-sm font-medium text-[#6f5638] transition-colors active:bg-[#b3c395]/15"
                 >
                   <MapPin className="size-4" />
                   Відкрити на мапі
@@ -146,14 +146,14 @@ export function ClassicTemplate({
                 href={calendar.googleUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#fffdf9]/70 px-4 text-sm font-medium text-[#4a4d44] ring-1 ring-[#e7dfd2] active:bg-white"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#fefcfa]/70 px-4 text-sm font-medium text-[#4a4d44] ring-1 ring-[#778c64]/20 active:bg-[#fefcfa]"
               >
                 <CalendarPlus className="size-4" />
                 Google Календар
               </a>
               <a
                 href={calendar.icsUrl}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#fffdf9]/70 px-4 text-sm font-medium text-[#4a4d44] ring-1 ring-[#e7dfd2] active:bg-white"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#fefcfa]/70 px-4 text-sm font-medium text-[#4a4d44] ring-1 ring-[#778c64]/20 active:bg-[#fefcfa]"
               >
                 <CalendarPlus className="size-4" />
                 Apple / Outlook
@@ -203,8 +203,8 @@ export function ClassicTemplate({
 
 function DetailCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div className="rounded-3xl bg-[#fffdf9]/70 p-5 text-center ring-1 ring-[#e7dfd2] sm:p-6">
-      <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-[#f7f1e6] text-[#8a6f4e]">
+    <div className="rounded-3xl bg-[#fefcfa]/70 p-5 text-center ring-1 ring-[#778c64]/20 sm:p-6">
+      <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-[#b3c395]/15 text-[#8a6f4e]">
         {icon}
       </div>
       <p className="mb-1 text-[0.7rem] font-medium tracking-[0.2em] text-[#8a6f4e] uppercase">{title}</p>

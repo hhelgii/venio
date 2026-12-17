@@ -192,12 +192,12 @@ export default function HomePage() {
         </section>
 
         {/* Як це працює */}
-        <section id="how" className="scroll-mt-16 border-y border-[#e7dfd2] bg-[#f7f1e6] text-[#2e322a]">
+        <section id="how" className="scroll-mt-16 border-y border-[#778c64]/20 bg-[#b3c395]/15 text-[#2e322a]">
           <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
             <SectionHeading eyebrow="Як це працює" title="Чотири кроки до списку гостей" tone="warm" />
             <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((step, index) => (
-                <li key={step.title} className="rounded-2xl bg-[#fffdf9]/70 p-6 ring-1 ring-[#e7dfd2]">
+                <li key={step.title} className="rounded-2xl bg-[#fefcfa]/70 p-6 ring-1 ring-[#778c64]/20">
                   <span className="font-serif text-4xl font-semibold text-[#b59a76]">{index + 1}</span>
                   <h3 className="mt-3 text-lg font-semibold text-[#2e322a]">{step.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#74766c]">{step.text}</p>
@@ -322,7 +322,7 @@ function PhoneMockup() {
   return (
     <div className="relative mx-auto w-full max-w-[320px]" aria-label="Приклад запрошення" role="img">
       <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-blush/50 blur-2xl" aria-hidden />
-      <div className="overflow-hidden rounded-[2.5rem] border-[10px] border-[#2e322a] bg-[#fffaf2] shadow-2xl">
+      <div className="overflow-hidden rounded-[2.5rem] border-[10px] border-[#778c64] bg-[#fefcfa] shadow-float">
         <div className="flex flex-col items-center px-6 pt-12 pb-8 text-center text-[#2e322a]">
           <p className="text-[0.6rem] font-medium tracking-[0.3em] text-[#8a6f4e] uppercase">Запрошуємо на весілля</p>
           <Ornament className="my-4 w-28 text-[#b59a76]" />
@@ -330,7 +330,7 @@ function PhoneMockup() {
           <p className="my-1 font-serif text-2xl text-[#b59a76] italic">&amp;</p>
           <p className="font-serif text-4xl leading-none font-semibold text-[#2e322a]">Тарас</p>
           <p className="mt-5 font-serif text-lg tracking-[0.15em] text-[#8a6f4e]">12 · 06 · 2027</p>
-          <div className="mt-8 w-full rounded-2xl bg-[#fffdf9]/80 p-4 ring-1 ring-[#e7dfd2]">
+          <div className="mt-8 w-full rounded-2xl bg-[#fefcfa]/80 p-4 ring-1 ring-[#778c64]/20">
             <p className="font-serif text-xl font-semibold text-[#2e322a]">Дорогі Марто та Іване!</p>
             <p className="mt-2 text-xs leading-relaxed text-[#74766c]">
               З радістю запрошуємо вас розділити з нами цей день.
@@ -340,8 +340,8 @@ function PhoneMockup() {
                 <div key={name} className="flex items-center justify-between gap-2">
                   <span className="font-medium">{name}</span>
                   <span className="flex gap-1">
-                    <span className={i === 0 ? "rounded-full bg-[#778c64] px-2.5 py-1 text-[#fffaf2]" : "rounded-full border border-[#e7dfd2] px-2.5 py-1"}>Буду</span>
-                    <span className={i === 1 ? "rounded-full bg-[#ddaeb4] px-2.5 py-1 text-[#4f2f35]" : "rounded-full border border-[#e7dfd2] px-2.5 py-1"}>Не зможу</span>
+                    <span className={i === 0 ? "rounded-full bg-[#778c64] px-2.5 py-1 text-[#fcfaf7]" : "rounded-full border border-[#778c64]/20 px-2.5 py-1"}>Буду</span>
+                    <span className={i === 1 ? "rounded-full bg-[#ddaeb4] px-2.5 py-1 text-[#4f2f35]" : "rounded-full border border-[#778c64]/20 px-2.5 py-1"}>Не зможу</span>
                   </span>
                 </div>
               ))}

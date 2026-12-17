@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NoEvent } from "@/components/events/no-event";
 import { GuestsProvider } from "@/components/guests/guests-context";
-import { GuestsTable } from "@/components/guests/guests-table";
+import { GuestsList } from "@/components/guests/guests-list";
 import { PageHeader } from "@/components/layout/page-header";
 import { getActiveEvent } from "@/lib/active-event";
 import { prisma } from "@/lib/db";
@@ -65,7 +65,7 @@ export default async function GuestsPage() {
     <>
       <PageHeader
         title="Гості"
-        description="Редагуйте будь-яку клітинку, оберіть гостей і створіть для них персональне запрошення."
+        description="Позначте гостей, щоб створити для них персональне запрошення; олівець відкриває редагування."
       />
       <GuestsProvider
         eventId={active.event.id}
@@ -75,7 +75,7 @@ export default async function GuestsPage() {
         }}
         guests={rows}
       >
-        <GuestsTable />
+        <GuestsList />
       </GuestsProvider>
     </>
   );

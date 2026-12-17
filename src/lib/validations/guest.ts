@@ -36,6 +36,10 @@ export const guestFieldSchemas = {
     .transform((v) => (v === "" ? null : v)),
 } as const;
 
+/** Усі поля гостя з модального вікна редагування — одна перевірка, один запит. */
+export const guestUpdateSchema = z.object(guestFieldSchemas);
+export type GuestUpdateInput = z.input<typeof guestUpdateSchema>;
+
 /** Власне звертання в шапці запрошення ("Дорога родино Коваленків!"); порожнє → з імен. */
 export const customSalutationSchema = z
   .string()

@@ -2,14 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-serif);
+  --font-ui: var(--font-inter);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-serif);
   --font-serif: var(--font-serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -44,18 +44,16 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Палітра Venio: молоко · шавлія · пудра */
+  /* Палітра Venio: фони, рамки, заливки й тіні — лише 5 кольорів (+ прозорість) */
   --color-canvas: var(--bg-canvas);
-  --color-surface: var(--bg-surface);
-  --color-elevated: var(--bg-elevated);
+  --color-on-accent: var(--text-on-accent);
   --color-sage: var(--accent-green);
   --color-sage-light: var(--accent-sage);
-  --color-sage-deep: var(--accent-green-deep);
-  --color-olive: var(--accent-olive);
+  --color-sage-deep: var(--text-green-deep);
+  --color-olive: var(--text-olive);
   --color-rose: var(--accent-rose);
   --color-blush: var(--accent-blush);
   --color-ink: var(--text-ink);
@@ -67,39 +65,40 @@
 }
 
 :root {
-  /* ── Дизайн-токени ── */
-  --bg-canvas: #fffaf2; /* фон сторінки та сайдбара */
-  --bg-surface: #f7f1e6; /* вкладені картки, поля, hover */
-  --bg-elevated: #fffdf9; /* світлі картки, сповіщення, поповери */
-  --accent-green: #778c64; /* первинний акцент */
-  --accent-sage: #b3c395; /* мʼякі акценти, focus-ring */
-  --accent-green-deep: #5c6f4b; /* hover, дрібний акцентний текст */
-  --accent-olive: #4a5a3c;
-  --accent-rose: #ddaeb4;
-  --accent-blush: #efcfd3;
+  /* ── 5 кольорів для фонів, акцентів, рамок, заливок і тіней ── */
+  --bg-canvas: #fefcfa; /* фон сторінок, сайдбара, карток, модалок, полів, сповіщень */
+  --accent-green: #778c64; /* активна вкладка, первинні кнопки, активні чекбокси й тогли, обрані дні */
+  --accent-sage: #b3c395; /* focus-ring, «підтверджено», значок успіху, вимкнений трек тогла */
+  --accent-rose: #ddaeb4; /* рамки вторинних кнопок, важливі дати, помилки */
+  --accent-blush: #efcfd3; /* вторинні кнопки, «відхилено», інфо-сповіщення */
+  --hairline: rgb(119 140 100 / 0.2); /* тонкі рамки й роздільники: #778c64/20 */
+  --shadow-soft: 0 12px 30px -10px rgba(119, 140, 100, 0.12), 0 4px 10px -2px rgba(119, 140, 100, 0.06);
+  --shadow-float: 0 14px 36px -12px rgba(119, 140, 100, 0.18), 0 4px 12px -4px rgba(119, 140, 100, 0.08);
+
+  /* ── Колір тексту (без змін) ── */
   --text-ink: #2e322a;
   --text-muted: #74766c;
   --text-faint: #c6bfb2;
-  --hairline: #e7dfd2;
-  --shadow-soft: 0 12px 30px -10px rgba(74, 70, 58, 0.08), 0 4px 10px -2px rgba(74, 70, 58, 0.04);
-  --shadow-float: 0 14px 36px -12px rgba(74, 70, 58, 0.12), 0 4px 12px -4px rgba(74, 70, 58, 0.05);
+  --text-on-accent: #fcfaf7; /* текст і іконки на зелених заливках */
+  --text-green-deep: #5c6f4b; /* акцентний текст, посилання, іконки */
+  --text-olive: #4a5a3c;
 
   /* ── shadcn/ui, зіставлені з палітрою ── */
   --background: var(--bg-canvas);
   --foreground: var(--text-ink);
-  --card: var(--bg-elevated);
+  --card: var(--bg-canvas);
   --card-foreground: var(--text-ink);
-  --popover: var(--bg-elevated);
+  --popover: var(--bg-canvas);
   --popover-foreground: var(--text-ink);
   --primary: var(--accent-green);
-  --primary-foreground: var(--bg-canvas);
-  --secondary: var(--bg-surface);
+  --primary-foreground: var(--text-on-accent);
+  --secondary: rgb(179 195 149 / 0.15);
   --secondary-foreground: var(--text-ink);
-  --muted: var(--bg-surface);
+  --muted: rgb(179 195 149 / 0.2);
   --muted-foreground: var(--text-muted);
-  --accent: var(--bg-surface);
+  --accent: rgb(179 195 149 / 0.2);
   --accent-foreground: var(--text-ink);
-  --destructive: #a34f5a; /* приглушений трояндовий — читабельний на молочному */
+  --destructive: #a34f5a; /* лише колір тексту помилок; рамки/заливки помилок — рожеві */
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: var(--accent-sage);
@@ -107,50 +106,16 @@
   --chart-2: var(--accent-sage);
   --chart-3: var(--accent-rose);
   --chart-4: var(--accent-blush);
-  --chart-5: var(--accent-olive);
+  --chart-5: var(--bg-canvas);
   --radius: 0.75rem;
   --sidebar: var(--bg-canvas);
   --sidebar-foreground: var(--text-muted);
   --sidebar-primary: var(--accent-green);
-  --sidebar-primary-foreground: var(--bg-canvas);
-  --sidebar-accent: var(--bg-surface);
-  --sidebar-accent-foreground: var(--accent-green-deep);
+  --sidebar-primary-foreground: var(--text-on-accent);
+  --sidebar-accent: rgb(179 195 149 / 0.2);
+  --sidebar-accent-foreground: var(--text-green-deep);
   --sidebar-border: var(--hairline);
   --sidebar-ring: var(--accent-sage);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.78 0.1 355);
-  --primary-foreground: oklch(0.2 0.03 355);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.78 0.1 355);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -169,6 +134,15 @@
   }
   body {
     overflow-x: clip;
+    /* Cormorant Garamond — шрифт усього інтерфейсу: вага 500 і рівні (lining) цифри для читабельності */
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
+    /* У Cormorant низька висота малих літер — вирівнюємо її, щоб дрібний текст лишався читабельним */
+    font-size-adjust: 0.46;
+  }
+  /* Inter (винятки: «Готель», «Трансфер», «Коментар гостя») — у власних пропорціях */
+  .font-ui {
+    font-size-adjust: none;
   }
 }
 
@@ -178,7 +152,7 @@
     position: relative;
     z-index: 10;
     background-color: var(--accent-green);
-    color: var(--bg-canvas);
+    color: var(--text-on-accent);
     border-top-left-radius: 16px;
     border-bottom-left-radius: 16px;
     margin-right: -1px; /* вкладка перекриває border-r сайдбара */

@@ -48,8 +48,8 @@ export const eventFormSchema = z
     if (endsAt && !startsAt) {
       ctx.addIssue({ code: "custom", path: ["startsAt"], message: "Вкажіть час початку" });
     }
-    if (startsAt && endsAt && endsAt <= startsAt) {
-      ctx.addIssue({ code: "custom", path: ["endsAt"], message: "Завершення має бути пізніше за початок" });
+    if (startsAt && endsAt && endsAt < startsAt) {
+      ctx.addIssue({ code: "custom", path: ["endsAt"], message: "Завершення не може бути раніше за початок події" });
     }
     if (startsAt && rsvpDeadline && rsvpDeadline > startsAt) {
       ctx.addIssue({ code: "custom", path: ["rsvpDeadline"], message: "Дедлайн відповіді має бути до початку події" });

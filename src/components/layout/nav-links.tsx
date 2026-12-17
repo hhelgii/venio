@@ -26,7 +26,7 @@ export function SidebarNav() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "ml-2.5 flex flex-col items-center gap-1.5 rounded-l-2xl px-1 py-3 text-[10px] font-medium tracking-[0.08em] uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sage-light/60",
-                active ? "sidebar-item-active" : "text-ink-muted hover:bg-surface hover:text-sage-deep",
+                active ? "sidebar-item-active" : "text-ink-muted hover:bg-sage-light/20 hover:text-sage-deep",
               )}
             >
               <Icon className="size-5" strokeWidth={1.5} />
@@ -39,7 +39,7 @@ export function SidebarNav() {
 }
 
 const roundButton =
-  "flex size-9 items-center justify-center rounded-full border border-hairline bg-surface text-sage-deep transition-colors outline-none hover:bg-blush/40 focus-visible:ring-2 focus-visible:ring-sage-light/60";
+  "flex size-9 items-center justify-center rounded-full border border-hairline bg-sage-light/15 text-sage-deep transition-colors outline-none hover:bg-blush/40 focus-visible:ring-2 focus-visible:ring-sage-light/60";
 
 /** Круглі сервісні кнопки внизу сайдбара: налаштування події та вихід. */
 export function SidebarService() {
@@ -57,7 +57,7 @@ export function SidebarService() {
               title={title}
               aria-label={title}
               aria-current={active ? "page" : undefined}
-              className={cn(roundButton, active && "border-sage bg-sage text-canvas hover:bg-sage-deep")}
+              className={cn(roundButton, active && "border-sage bg-sage text-on-accent hover:bg-sage/90")}
             >
               <Icon className="size-4" strokeWidth={1.5} />
             </Link>
@@ -90,7 +90,7 @@ export function MobileTabBar() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-medium tracking-tight transition-colors",
-                  active ? "bg-sage text-canvas" : "text-ink-muted hover:bg-surface hover:text-sage-deep",
+                  active ? "bg-sage text-on-accent" : "text-ink-muted hover:bg-sage-light/20 hover:text-sage-deep",
                 )}
               >
                 <Icon className="size-5" strokeWidth={1.5} />

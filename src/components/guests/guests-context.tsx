@@ -5,11 +5,13 @@ import { toast } from "@/lib/toast";
 import { invitationGreeting } from "@/lib/greeting";
 import type { EditableGuestField, GuestRow } from "@/lib/guests";
 import { invitationPath } from "@/lib/invitations";
-import { deleteGuests, dissolveInvitation, updateGuestField } from "@/server/actions/guests";
+import type { GuestUpdateInput } from "@/lib/validations/guest";
+import { deleteGuests, dissolveInvitation, updateGuest, updateGuestField } from "@/server/actions/guests";
 import { copyText } from "./copy";
 
 type Patch =
   | { type: "update"; id: string; field: EditableGuestField; value: unknown }
+  | { type: "save"; id: string; data: Partial<GuestRow> }
   | { type: "delete"; ids: string[] }
   | { type: "dissolve"; groupId: string };
 
@@ -17,6 +19,8 @@ function reducer(state: GuestRow[], patch: Patch): GuestRow[] {
   switch (patch.type) {
     case "update":
       return state.map((g) => (g.id === patch.id ? { ...g, [patch.field]: patch.value } : g));
+    case "save":
+      return state.map((g) => (g.id === patch.id ? { ...g, ...patch.data } : g));
     case "delete": {
       const ids = new Set(patch.ids);
       return state.filter((g) => !ids.has(g.id));
@@ -41,6 +45,8 @@ type GuestsContextValue = {
   greetings: Map<string, string>;
   pending: boolean;
   updateField: (id: string, field: EditableGuestField, value: unknown) => void;
+  /** Зберегти всі поля гостя (модальне вікно); true — успішно */
+  saveGuest: (id: string, data: GuestUpdateInput) => Promise<boolean>;
   removeGuests: (ids: string[]) => Promise<boolean>;
   dissolve: (groupId: string) => void;
   copyInvitationLink: (slug: string) => void;
@@ -105,6 +111,28 @@ export function GuestsProvider({
         applyPatch({ type: "update", id, field, value: fieldValue });
         const result = await updateGuestField(id, field, fieldValue);
         if (!result.ok) toast.error(result.error);
+      });
+    },
+    saveGuest(id, data) {
+      return new Promise((resolve) => {
+        startTransition(async () => {
+          const trim = (v: string | null | undefined) => (v?.trim() ? v.trim() : null);
+          applyPatch({
+            type: "save",
+            id,
+            data: {
+              ...data,
+              firstName: data.firstName.trim(),
+              lastName: trim(data.lastName),
+              vocativeName: trim(data.vocativeName),
+              comment: trim(data.comment),
+            } as Partial<GuestRow>,
+          });
+          const result = await updateGuest(id, data);
+          if (result.ok) toast.success(result.message);
+          else toast.error(result.error);
+          resolve(result.ok);
+        });
       });
     },
     removeGuests(ids) {

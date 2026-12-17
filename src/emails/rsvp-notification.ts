@@ -37,7 +37,7 @@ export function rsvpNotificationEmail({
   const rows = guests
     .map((g) => {
       const details = extras(g);
-      return `<tr><td style="padding:10px 0;border-bottom:1px solid #eee;">
+      return `<tr><td style="padding:10px 0;border-bottom:1px solid #efcfd3;">
         <strong>${escapeHtml(g.name)}</strong> —
         <span style="font-weight:600;color:${g.attending ? "#047857" : "#be123c"};">${g.attending ? "Буде" : "Не буде"}</span>
         ${details.length ? `<div style="margin-top:4px;font-size:13px;color:#57534e;">${escapeHtml(details.join(", "))}</div>` : ""}

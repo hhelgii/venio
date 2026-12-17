@@ -101,7 +101,7 @@ export default async function TemplatesPage() {
 
         {/* Превʼю в рамці телефона */}
         <figure className="mx-auto w-full max-w-[390px]">
-          <div className="h-[min(760px,80dvh)] overflow-hidden rounded-[2.5rem] border-[10px] border-[#2e322a] bg-[#2e322a] shadow-soft">
+          <div className="h-[min(760px,80dvh)] overflow-hidden rounded-[2.5rem] border-[10px] border-[#778c64] bg-[#778c64] shadow-soft">
             <div className="h-full overflow-y-auto overscroll-contain rounded-[1.9rem]">
               <ClassicTemplate
                 config={config}

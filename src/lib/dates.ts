@@ -24,3 +24,21 @@ export function formatEventDate(date: Date, timeZone: string, withTime = true) {
   const pattern = withTime ? "EEEE, d MMMM yyyy 'р.', HH:mm" : "d MMMM yyyy 'р.'";
   return format(new TZDate(date, timeZone), pattern, { locale: uk });
 }
+
+/**
+ * Дата завершення після зміни початку ("yyyy-MM-ddTHH:mm"): якщо завершення порожнє
+ * або раніше за початок — переносимо його на той самий день (не раніше за час початку).
+ */
+export function syncEnd(start: string, end: string) {
+  if (!start) return end;
+  const day = start.slice(0, 10);
+  if (!end) {
+    const evening = `${day}T23:00`;
+    return evening >= start ? evening : start;
+  }
+  if (end < start) {
+    const sameDay = `${day}${end.slice(10)}`;
+    return sameDay >= start ? sameDay : start;
+  }
+  return end;
+}

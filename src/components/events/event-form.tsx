@@ -9,10 +9,13 @@ import { Input } from "@/components/ui/input";
 import { DateTimePicker, type CalendarMark } from "@/components/ui/date-time-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { syncEnd } from "@/lib/dates";
 import { DEFAULT_TIMEZONE, EVENT_TYPE_LABELS, EVENT_TYPES, TIMEZONES } from "@/lib/events";
 import { cn } from "@/lib/utils";
 import type { EventFormValues } from "@/lib/validations/event";
 import { initialActionState, type ActionResult } from "@/server/actions/types";
+
+const END_BEFORE_START = "Завершення не може бути раніше за початок події";
 
 type EventFormProps = {
   action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
@@ -25,14 +28,23 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
   const [type, setType] = useState(defaultValues.type ?? "WEDDING");
   const [timezone, setTimezone] = useState(defaultValues.timezone ?? DEFAULT_TIMEZONE);
   const [startsAt, setStartsAt] = useState(defaultValues.startsAt ?? "");
+  const [endsAt, setEndsAt] = useState(defaultValues.endsAt ?? "");
   const [rsvpDeadline, setRsvpDeadline] = useState(defaultValues.rsvpDeadline ?? "");
+  const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
   // Важливі дати підсвічуються в усіх календарях форми
   const marks: CalendarMark[] = [
     ...(startsAt ? [{ day: startsAt.slice(0, 10), label: "Дата події" }] : []),
     ...(rsvpDeadline ? [{ day: rsvpDeadline.slice(0, 10), label: "Дедлайн відповіді" }] : []),
   ];
   const errors = state.ok ? {} : (state.fieldErrors ?? {});
-  const err = (key: string) => errors[key]?.[0];
+  const err = (key: string) => clientErrors[key] ?? errors[key]?.[0];
+
+  /** Початок змінився: завершення підтягується на той самий день, якщо порожнє або раніше за початок. */
+  function changeStart(next: string) {
+    setStartsAt(next);
+    setEndsAt((end) => syncEnd(next, end));
+    setClientErrors({});
+  }
 
   useEffect(() => {
     if (state.ok && state.message) toast.success(state.message);
@@ -43,6 +55,13 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
   // а нам потрібно зберегти введені дані при помилках валідації.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Клієнтська перевірка діапазону (сервер перевіряє те саме)
+    if (startsAt && endsAt && endsAt < startsAt) {
+      setClientErrors({ endsAt: END_BEFORE_START });
+      toast.error(END_BEFORE_START);
+      return;
+    }
+    setClientErrors({});
     const formData = new FormData(event.currentTarget);
     startTransition(() => formAction(formData));
   }
@@ -119,7 +138,7 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
               id="startsAt"
               name="startsAt"
               value={startsAt}
-              onValueChange={setStartsAt}
+              onValueChange={changeStart}
               defaultTime="16:00"
               marks={marks}
               invalid={Boolean(err("startsAt"))}
@@ -130,7 +149,12 @@ export function EventForm({ action, defaultValues = {}, submitLabel }: EventForm
             <DateTimePicker
               id="endsAt"
               name="endsAt"
-              defaultValue={defaultValues.endsAt ?? ""}
+              value={endsAt}
+              onValueChange={(next) => {
+                setEndsAt(next);
+                setClientErrors({});
+              }}
+              min={startsAt || undefined}
               defaultTime="23:00"
               marks={marks}
               invalid={Boolean(err("endsAt"))}

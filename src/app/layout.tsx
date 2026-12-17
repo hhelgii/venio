@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
-  variable: "--font-sans",
+  variable: "--font-inter",
   subsets: ["latin", "cyrillic"],
   display: "swap",
 });
@@ -14,7 +14,7 @@ const inter = Inter({
 const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
   subsets: ["latin", "cyrillic"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fffaf2",
+  themeColor: "#fefcfa",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

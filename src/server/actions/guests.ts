@@ -11,8 +11,10 @@ import { generateInvitationSlug } from "@/lib/slug";
 import {
   genderSchema,
   guestFieldSchemas,
+  guestUpdateSchema,
   invitationSettingsSchema,
   newGuestSchema,
+  type GuestUpdateInput,
   type InvitationSettingsInput,
 } from "@/lib/validations/guest";
 import type { ActionResult } from "./types";
@@ -117,6 +119,20 @@ export async function updateGuestField(
   await prisma.guest.update({ where: { id: guestId }, data: { [field]: parsed.data } });
   revalidateGuests();
   return { ok: true };
+}
+
+/** Збереження всіх полів гостя з модального вікна редагування. */
+export async function updateGuest(guestId: string, input: GuestUpdateInput): Promise<ActionResult> {
+  const guest = await prisma.guest.findUnique({ where: { id: guestId }, select: { eventId: true } });
+  if (!guest) return { ok: false, error: "Гостя не знайдено" };
+  if (!(await canManage(guest.eventId))) return forbidden;
+
+  const parsed = guestUpdateSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Некоректні дані" };
+
+  await prisma.guest.update({ where: { id: guestId }, data: parsed.data });
+  revalidateGuests();
+  return { ok: true, message: `Зміни для ${parsed.data.firstName} збережено` };
 }
 
 export async function deleteGuests(eventId: string, guestIds: string[]): Promise<ActionResult> {

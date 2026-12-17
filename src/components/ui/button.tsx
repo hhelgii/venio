@@ -4,17 +4,17 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none select-none focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none select-none focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-rose aria-invalid:ring-3 aria-invalid:ring-rose/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-sage text-canvas hover:bg-sage-deep",
+        default: "bg-sage text-on-accent hover:bg-sage/90",
         outline:
-          "border-hairline bg-elevated text-ink hover:bg-surface aria-expanded:bg-surface",
+          "border-hairline bg-canvas text-ink hover:bg-sage-light/20 aria-expanded:bg-sage-light/15",
         secondary:
           "border-rose/50 bg-blush/40 text-[#5c4347] hover:bg-blush/70 aria-expanded:bg-blush/70",
         ghost:
-          "text-ink hover:bg-surface hover:text-sage-deep aria-expanded:bg-surface",
+          "text-ink hover:bg-sage-light/20 hover:text-sage-deep aria-expanded:bg-sage-light/15",
         destructive:
           "bg-rose/40 text-[#6e343c] hover:bg-rose/65 focus-visible:ring-rose/60",
         link: "text-sage-deep underline-offset-4 hover:underline",

@@ -92,31 +92,31 @@ export default async function DashboardPage() {
               )}
             </Detail>
             {event.description ? (
-              <p className="mt-1 rounded-2xl bg-surface p-4 leading-relaxed whitespace-pre-line text-ink-muted">{event.description}</p>
+              <p className="mt-1 rounded-2xl bg-sage-light/15 p-4 leading-relaxed whitespace-pre-line text-ink-muted">{event.description}</p>
             ) : null}
           </CardContent>
         </Card>
 
         {/* Ключовий акцентний блок: заповнений шавлієвим */}
-        <section className="flex flex-col gap-5 rounded-3xl bg-sage p-5 text-canvas sm:p-6" aria-labelledby="rsvp-title">
+        <section className="flex flex-col gap-5 rounded-2xl bg-sage p-5 text-on-accent sm:p-6" aria-labelledby="rsvp-title">
           <div>
-            <p className="text-[11px] font-medium tracking-[0.16em] text-canvas/75 uppercase">Відповіді гостей</p>
+            <p className="text-[11px] font-medium tracking-[0.16em] text-on-accent/75 uppercase">Відповіді гостей</p>
             <p id="rsvp-title" className="mt-3 flex items-baseline gap-2">
-              <span className="text-5xl leading-none font-semibold tracking-tight tabular-nums">{total}</span>
-              <span className="text-sm text-canvas/80">усього гостей</span>
+              <span className="text-5xl leading-none font-semibold tracking-tight lining-nums tabular-nums">{total}</span>
+              <span className="text-sm text-on-accent/80">усього гостей</span>
             </p>
           </div>
           <dl className="grid grid-cols-3 gap-2">
             {stats.map((stat) => (
               <div key={stat.label} className="min-w-0 rounded-2xl bg-canvas/12 px-3 py-2.5">
-                <dd className="text-xl font-semibold tabular-nums">{stat.value}</dd>
-                <dt className="truncate text-[11px] text-canvas/80">{stat.label}</dt>
+                <dd className="text-xl font-semibold lining-nums tabular-nums">{stat.value}</dd>
+                <dt className="truncate text-[11px] text-on-accent/80">{stat.label}</dt>
               </div>
             ))}
           </dl>
           <Link
             href="/dashboard/guests"
-            className="group mt-auto flex items-center gap-3 rounded-full bg-elevated py-1.5 pr-4 pl-1.5 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:outline-none"
+            className="group mt-auto flex items-center gap-3 rounded-full bg-canvas py-1.5 pr-4 pl-1.5 text-sm font-medium text-ink transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:outline-none"
           >
             <IconChip icon={Users} tone="sage" className="size-8" />
             <span className="flex-1">Перейти до гостей</span>

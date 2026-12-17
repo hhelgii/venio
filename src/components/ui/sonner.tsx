@@ -21,6 +21,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme="light"
       className="toaster group"
+      // Sonner задає власний font-family — повертаємо шрифт інтерфейсу
+      style={{ fontFamily: "inherit" }}
       closeButton
       icons={{
         success: (
@@ -44,7 +46,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           </ToastIcon>
         ),
         loading: (
-          <ToastIcon className="bg-surface text-sage-deep">
+          <ToastIcon className="bg-sage-light/15 text-sage-deep">
             <Loader2 className="size-5 animate-spin" strokeWidth={1.75} />
           </ToastIcon>
         ),
@@ -54,13 +56,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
         unstyled: true,
         classNames: {
           toast:
-            "relative flex w-full max-w-[calc(100vw-2rem)] items-center gap-4 rounded-[22px] border border-[#ede6da] bg-elevated py-4 pr-11 pl-4 text-ink shadow-float sm:pl-5",
+            "relative flex w-full max-w-[calc(100vw-2rem)] items-center gap-4 rounded-[22px] border border-sage/20 bg-canvas py-4 pr-11 pl-4 text-ink shadow-float sm:pl-5",
           icon: "flex shrink-0 items-center justify-center",
           content: "grid min-w-0 flex-1 gap-0.5",
           title: "text-[15px] leading-snug font-semibold text-ink",
           description: "text-[13px] leading-snug break-words text-ink-muted",
           closeButton:
-            "absolute top-3 right-3 flex size-7 items-center justify-center rounded-full text-[#9b988e] transition-colors hover:bg-surface hover:text-ink focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:outline-none",
+            "absolute top-3 right-3 flex size-7 items-center justify-center rounded-full text-[#9b988e] transition-colors hover:bg-sage-light/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:outline-none",
         },
       }}
       {...props}

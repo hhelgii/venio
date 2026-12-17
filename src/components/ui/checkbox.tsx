@@ -23,7 +23,7 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "group/checkbox peer relative flex size-5 shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-[#d5ccb9] bg-elevated text-canvas transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
+        "group/checkbox peer relative flex size-5 shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-sage/40 bg-canvas text-on-accent transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-sage-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-rose aria-invalid:ring-2 aria-invalid:ring-rose/40",
         tones[tone],
         className
       )}

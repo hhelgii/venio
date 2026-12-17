@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export function NoEvent({ text = "Створіть подію, щоб почати планування." }: { text?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#d5ccb9] bg-elevated px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-sage/40 bg-canvas px-6 py-16 text-center">
       <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-blush/55 text-[#784950]">
         <CalendarHeart className="size-6" strokeWidth={1.5} />
       </div>

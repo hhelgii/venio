@@ -28,7 +28,7 @@ export function UserMenu({ user }: UserMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-10 rounded-full border border-hairline bg-surface hover:bg-blush/40" aria-label="Меню користувача">
+        <Button variant="ghost" size="icon" className="size-10 rounded-full border border-hairline bg-sage-light/15 hover:bg-blush/40" aria-label="Меню користувача">
           <Avatar className="size-8">
             {user.image ? <AvatarImage src={user.image} alt="" /> : null}
             <AvatarFallback className="bg-blush/55 text-xs font-medium text-[#784950]">{initials(user.name, user.email)}</AvatarFallback>

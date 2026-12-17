@@ -104,7 +104,7 @@ export function AddGuestForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 lg:grid-cols-[1fr_1fr_1fr_130px_120px_auto] lg:items-end"
+      className="grid grid-cols-2 gap-3 rounded-2xl border border-hairline bg-canvas p-4 lg:grid-cols-[1fr_1fr_1fr_130px_120px_auto] lg:items-end"
     >
       <div className="col-span-2 grid gap-1.5 sm:col-span-1">
         <Label htmlFor="new-firstName">Ім&apos;я</Label>
@@ -207,7 +207,7 @@ export function BulkAddDialog() {
         <DialogHeader>
           <DialogTitle>Додати гостей списком</DialogTitle>
           <DialogDescription>
-            Один гість на рядок: «Ім&apos;я Прізвище». Стать обирається для всього списку — за потреби змініть її окремим гостям у таблиці. Кличний відмінок підставиться автоматично — за потреби впишіть свій у таблиці.
+            Один гість на рядок: «Ім&apos;я Прізвище». Стать обирається для всього списку — за потреби змініть її окремим гостям через редагування. Кличний відмінок підставиться автоматично.
           </DialogDescription>
         </DialogHeader>
         <Textarea
